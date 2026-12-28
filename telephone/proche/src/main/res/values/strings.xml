@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Dépano C</string>
+    <string name="toucher">Permet à votre aidant de toucher l\'écran et d\'écrire à votre place, seulement pendant une aide que vous avez acceptée.</string>
+</resources>

@@ -1,0 +1,79 @@
+<Window x:Class="Depano.Interface.Fenetre"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Depano.Interface"
+        Title="Dépano C" Width="680" SizeToContent="Height"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height, Mode=OneWay}" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#0E1728" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/Depano;component/Styles.xaml"/>
+    </Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Background="{StaticResource Fond}">
+    <StackPanel>
+    <Grid MinHeight="340">
+        <StackPanel Margin="40,36" VerticalAlignment="Center" Visibility="{Binding VoirCode, Converter={StaticResource Visible}}">
+            <TextBlock Style="{StaticResource Phrase}" Text="Dictez ce code au téléphone"/>
+            <Border Background="{StaticResource Panneau}" BorderBrush="{StaticResource Trait}" BorderThickness="2" CornerRadius="12" Margin="0,20,0,16">
+                <TextBlock Style="{StaticResource Phrase}" Text="{Binding Code}" AutomationProperties.Name="{Binding CodeEpele}"
+                           FontSize="84" FontWeight="Bold" Margin="0,4,0,10" Foreground="{StaticResource Principal}"/>
+            </Border>
+            <TextBlock Style="{StaticResource Phrase}" Text="{Binding Decompte}" FontSize="22" Margin="0,0,0,28"
+                       AutomationProperties.LiveSetting="Off"/>
+            <Button Style="{StaticResource Neutre}" HorizontalAlignment="Center" Click="NouveauCode">Nouveau code</Button>
+            <TextBlock Style="{StaticResource Avertissement}"/>
+        </StackPanel>
+
+        <StackPanel Margin="40,36" VerticalAlignment="Center" Visibility="{Binding VoirDemande, Converter={StaticResource Visible}}">
+            <TextBlock Style="{StaticResource Phrase}" FontSize="30" FontWeight="SemiBold"
+                       Text="Quelqu'un veut prendre la main sur cet ordinateur."/>
+            <Border Style="{StaticResource CadreAlerte}" Margin="0,22,0,28">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TitreAlerte}" Text="AVANT D'ACCEPTER"/>
+                    <TextBlock Style="{StaticResource TexteCadre}" FontSize="22" LineHeight="33"><Run Text="Assurez-vous que c'est "/><Run Style="{StaticResource Fort}" Text="bien votre aidant"/><Run Text=" au téléphone."/></TextBlock>
+                    <TextBlock Style="{StaticResource TexteCadre}"><Run Text="Reconnaissez sa voix. S'il le faut, posez-lui "/><Run Style="{StaticResource Fort}" Text="une question dont lui seul connaît la réponse"/><Run Text="."/></TextBlock>
+                    <TextBlock Style="{StaticResource TexteCadre}"><Run Text="Au moindre doute, appuyez sur "/><Run Style="{StaticResource Fort}" Text="Refuser et raccrochez"/><Run Text="."/></TextBlock>
+                </StackPanel>
+            </Border>
+            <Grid>
+                <Button x:Name="BoutonRefuser" Style="{StaticResource Neutre}" HorizontalAlignment="Left" MinWidth="230" Click="Refuser">Refuser</Button>
+                <Button Style="{StaticResource Grand}" HorizontalAlignment="Right" MinWidth="230" Click="Accepter">Accepter</Button>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Margin="40,36" VerticalAlignment="Center" Visibility="{Binding VoirMessage, Converter={StaticResource Visible}}">
+            <TextBlock Style="{StaticResource Phrase}" Text="{Binding Texte}"/>
+            <Button x:Name="BoutonMessage" Content="{Binding Bouton}" HorizontalAlignment="Center" Margin="0,32,0,0" Click="Agir">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource Grand}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Bouton}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <TextBlock Style="{StaticResource Avertissement}"/>
+        </StackPanel>
+
+        <local:EcranMotDePasse DataContext="{Binding MotDePasse}">
+            <local:EcranMotDePasse.Style>
+                <Style TargetType="local:EcranMotDePasse">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </local:EcranMotDePasse.Style>
+        </local:EcranMotDePasse>
+    </Grid>
+    <StackPanel Margin="40,0,40,16" Visibility="{Binding VoirMiseAJour, Converter={StaticResource Visible}}">
+        <TextBlock Style="{StaticResource Phrase}" FontSize="18" Margin="0,0,0,10" Text="Une nouvelle version de Dépano C est disponible."/>
+        <Button Style="{StaticResource Neutre}" HorizontalAlignment="Center" Click="DemanderTelechargement">Télécharger</Button>
+    </StackPanel>
+    <Button Style="{StaticResource Discret}" HorizontalAlignment="Center" Margin="0,0,0,8" Click="Regler"
+            Visibility="{Binding PeutChangerMotDePasse, Converter={StaticResource Visible}}">Réglages de l'aidant</Button>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

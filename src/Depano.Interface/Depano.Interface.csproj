@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Depano</AssemblyName>
+    <AssemblyTitle>Dépano C</AssemblyTitle>
+    <Product>Dépano C</Product>
+    <UseWPF>true</UseWPF>
+    <StartupObject>Depano.Interface.Programme</StartupObject>
+    <ApplicationIcon>Depano.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Depano.Interface.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Depano.Conduite\Depano.Conduite.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\licences\*" LogicalName="licences/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

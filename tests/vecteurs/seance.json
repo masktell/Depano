@@ -1,0 +1,32 @@
+{
+  "motDePasse": "Clé d'été à Noël",
+  "sel": "AAECAwQFBgcICQoLDA0ODw==",
+  "cle": "6Uerw66PnfJe1xuI7D9H1ByZTlyQtAkt+M+94nIOBiw=",
+  "code": "482915",
+  "secret": "854b0d35f5461c6857a708c40f054338ffa7c5d84bbec6e19ca253d18bf994fa",
+  "canal": {
+    "cleCommune": "AACnp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6en",
+    "clairs": [
+      "Bonjour à tous",
+      "",
+      "Été à 10 €"
+    ],
+    "pcVersAidant": [
+      "UPu44RRL4/+IClgu7QDI5xV2Q1TCNekt3zJmWO9kqQ==",
+      "rJr/wH89A5DWVRU8cs4PHA==",
+      "uz6dtOndFVbCpBpPfbkOGTNcOMCjsc32Io4Mf4JWpA=="
+    ],
+    "aidantVersPc": [
+      "+4YTIffZvXghjTGVvo4PUDDKJP66eeb1ivJsNxj64Q==",
+      "NYanFwJKH7qON0IppKCrNQ==",
+      "lLf23fk8IQws10uLjzDUy1nXDPTqIYar4Ex0vTEWRg=="
+    ],
+    "aleaPc": "ERERERERERERERERERERERERERERERERERERERERERE=",
+    "aleaAidant": "IiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI=",
+    "renouvelePcVersAidant": [
+      "ud+Uqy3Du/3b3kHx59OgqW7yEeTbUmvBGGcWM5Mgcg==",
+      "b+vl5HJR/eWckwDUkiryvg==",
+      "+pDUhF1eq7H72gJcfklCE9arSfR6Uz49C5IGgs9Tng=="
+    ]
+  }
+}

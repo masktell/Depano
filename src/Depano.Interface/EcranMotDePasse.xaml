@@ -1,0 +1,83 @@
+<UserControl x:Class="Depano.Interface.EcranMotDePasse"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Depano.Interface">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Depano;component/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Nom" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+                <Setter Property="Margin" Value="0,10,0,4"/>
+            </Style>
+            <Style x:Key="Situation" TargetType="Border">
+                <Setter Property="Background" Value="#5C0E0A"/>
+                <Setter Property="CornerRadius" Value="6"/>
+                <Setter Property="Padding" Value="14,8,14,12"/>
+            </Style>
+            <Style x:Key="Numero" TargetType="TextBlock" BasedOn="{StaticResource TexteCadre}">
+                <Setter Property="FontSize" Value="17"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Foreground" Value="{StaticResource Surligneur}"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel Margin="40,20,40,12" IsEnabled="{Binding Libre}">
+        <TextBlock Style="{StaticResource Phrase}" FontWeight="SemiBold" Text="{Binding Titre}"/>
+        <Border Style="{StaticResource CadreAlerte}" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TitreAlerte}" Text="ATTENTION AUX ARNAQUES"/>
+                <TextBlock Style="{StaticResource TexteCadre}"><Run Text="Ce mot de passe donne "/><Run Style="{StaticResource Fort}" Text="le contrôle total"/><Run Text=" de cet ordinateur."/></TextBlock>
+                <TextBlock Style="{StaticResource TexteCadre}" FontWeight="Bold" Text="Il ne se définit que dans deux situations :"/>
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Situation}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Numero}" Text="L'aidant est à côté de vous"/>
+                            <TextBlock Style="{StaticResource TexteCadre}" Text="Il remplit cette page lui‑même."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Situation}" Grid.Column="2">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Numero}" Text="L'aidant est au téléphone"/>
+                            <TextBlock Style="{StaticResource TexteCadre}"><Run Text="Posez-lui d'abord "/><Run Style="{StaticResource Fort}" Text="plusieurs questions dont lui seul connaît les réponses"/><Run Text="."/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+        <TextBlock Style="{StaticResource Nom}" Text="Adresse du serveur de signalisation (https://…)"/>
+        <TextBox x:Name="Serveur" Style="{StaticResource Champ}" AutomationProperties.Name="Adresse du serveur de signalisation"/>
+        <StackPanel Visibility="{Binding Changement, Converter={StaticResource Visible}}">
+            <TextBlock Style="{StaticResource Nom}" Text="Mot de passe actuel"/>
+            <l:ChampSecret x:Name="Ancien" Nom="Mot de passe actuel"/>
+        </StackPanel>
+        <TextBlock Style="{StaticResource Nom}" Text="{Binding NomNouveau}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <l:ChampSecret x:Name="Nouveau" Nom="Mot de passe"/>
+            <l:ChampSecret x:Name="Confirmation" Grid.Column="2" Nom="Le même mot de passe, une seconde fois"/>
+        </Grid>
+        <CheckBox x:Name="Verifie" Margin="0,14,0,0" VerticalContentAlignment="Center">
+            <TextBlock FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Encre}"
+                       Text="J'ai vérifié que l'aidant est bien à côté de moi, ou que c'est bien lui au téléphone."/>
+        </CheckBox>
+        <TextBlock Style="{StaticResource Phrase}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TexteAlerte}"
+                   Text="{Binding Erreur}" MinHeight="28" Margin="0,4"/>
+        <Grid>
+            <Button Style="{StaticResource Neutre}" HorizontalAlignment="Left" Click="Annuler"
+                    Visibility="{Binding Changement, Converter={StaticResource Visible}}">Annuler</Button>
+            <Button Style="{StaticResource Grand}" HorizontalAlignment="Right" Click="Enregistrer">Enregistrer</Button>
+        </Grid>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,19 @@
+{
+  "name": "depano-serveur",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "types": "wrangler types && tsc --noEmit",
+    "dev": "wrangler dev",
+    "lot": "wrangler deploy --dry-run --outdir .lot && node -e \"fs.writeFileSync('../telephone/application/src/main/assets/serveur.js',fs.readFileSync('.lot/index.js','utf8').replace(/\\n\\/\\/# sourceMappingURL.*/,''))\"",
+    "predeploy": "npm test && npm run lot",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
+  }
+}

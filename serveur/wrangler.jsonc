@@ -1,0 +1,11 @@
+{
+  "name": "depano",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "SEANCES", "class_name": "Seance" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Seance"] }],
+  // 10 demandes par minute et par adresse IP
+  "ratelimits": [
+    { "name": "LIMITE_IP", "namespace_id": "4801", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

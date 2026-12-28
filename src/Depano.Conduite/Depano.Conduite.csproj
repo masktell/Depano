@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Depano.Conduite.Tests" />
+    <InternalsVisibleTo Include="Depano" />
+    <InternalsVisibleTo Include="SeancePc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Depano.Distance\Depano.Distance.csproj" />
+  </ItemGroup>
+
+</Project>
