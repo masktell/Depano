@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import depano.commun.BandeauVersion
 import depano.verification.MiseAJour
 import kotlinx.coroutines.delay
 
@@ -57,19 +57,23 @@ class Commandes(
     val reglages: () -> Unit = {},
     val preparer: () -> Unit = {},
     val remettre: () -> Unit = {},
+    val mettreAJour: () -> Unit = {},
 )
 
 internal val ROUGE = Color(0xFFB42318)
 private val SURLIGNEUR = Color(0xFFFFD84A)
 
-/** Colonne centrée, qui défile si le texte est agrandi. Elle s'ouvre en haut à chaque nouvelle [page]. */
+/** Colonne centrée, qui défile si le texte est agrandi. Elle s'ouvre en haut à chaque nouvelle [page]. [bandeau] reste au-dessus. */
 @Composable
-internal fun Page(page: Any? = null, contenu: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(key(page) { rememberScrollState() }).padding(24.dp),
-    Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-    Alignment.CenterHorizontally,
-    contenu,
-)
+internal fun Page(page: Any? = null, bandeau: @Composable () -> Unit = {}, contenu: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+    bandeau()
+    Column(
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(key(page) { rememberScrollState() }).padding(24.dp),
+        Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+        Alignment.CenterHorizontally,
+        contenu,
+    )
+}
 
 @Composable
 internal fun Phrase(texte: String, taille: Int = 20, graisse: FontWeight = FontWeight.Normal) =
@@ -110,7 +114,9 @@ internal fun fort(texte: String) = buildAnnotatedString {
 }
 
 @Composable
-fun EcranPrincipal(etat: Etat, tactile: Boolean, miseAJour: MiseAJour?, protectionsRemises: Boolean, reperes: Reperes, commandes: Commandes) = Page(etat) {
+fun EcranPrincipal(etat: Etat, tactile: Boolean, miseAJour: MiseAJour?, protectionsRemises: Boolean, reperes: Reperes, commandes: Commandes) = Page(
+    etat, bandeau = { if (miseAJour != null && etat.auRepos) BandeauVersion(miseAJour.numero, telecharger = commandes.mettreAJour) },
+) {
     BackHandler(etat is Etat.Code || etat == Etat.Demande, commandes.arreter)
     when (etat) {
         Etat.Accueil -> {
@@ -133,10 +139,6 @@ fun EcranPrincipal(etat: Etat, tactile: Boolean, miseAJour: MiseAJour?, protecti
     if (!tactile && (etat is Etat.Code || etat.enSeance)) Preparation(commandes.preparer)
     if (!protectionsRemises && etat is Etat.Fin) RemiseEnEtat(commandes.remettre)
     if (etat == Etat.Accueil || etat is Etat.Fin) {
-        if (miseAJour != null) {
-            val liens = LocalUriHandler.current
-            TextButton({ liens.openUri(miseAJour.adresse) }) { Text("Une nouvelle version est disponible : télécharger", fontSize = 16.sp, textAlign = TextAlign.Center) }
-        }
         if (!protectionsRemises && etat == Etat.Accueil) TextButton(commandes.remettre) { Text("Remettre les protections du téléphone", fontSize = 16.sp) }
         TextButton(commandes.reglages) { Text("Réglages de l'aidant", fontSize = 16.sp) }
     }

@@ -37,7 +37,6 @@ fun FormulaireConnexion(
     enCours: Boolean,
     message: String?,
     reglerServeur: () -> Unit,
-    annonce: @Composable () -> Unit = {},
     telephone: Boolean = false,
     connecter: (code: String, motDePasse: String) -> Unit,
 ) {
@@ -53,7 +52,6 @@ fun FormulaireConnexion(
     }
 
     PageEcran {
-        annonce()
         Text("Aider un proche", style = MaterialTheme.typography.titleLarge)
         val champs = @Composable { largeurCode: Modifier, largeurSecret: Modifier ->
             OutlinedTextField(

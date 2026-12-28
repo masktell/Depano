@@ -48,5 +48,15 @@ class GuideTest {
     }
 
     @Test
+    fun mise_a_jour_pas_a_pas() {
+        val (recent, ancien) = reperes("samsung", 34) to reperes("samsung", 31)
+        assertEquals(EtapeGuide.COUPER_BLOCAGE, debutMiseAJour(recent))
+        assertEquals(EtapeGuide.INSTALLER, debutMiseAJour(ancien))
+        assertEquals(EtapeGuide.INSTALLER, debutMiseAJour(reperes("Google", 36)))
+        // Le proche garde la page sous les yeux en revenant, même si l'accès de l'aidant est encore ouvert.
+        for (etape in listOf(EtapeGuide.COUPER_BLOCAGE, EtapeGuide.INSTALLER, EtapeGuide.A_JOUR)) for (active in listOf(true, false)) assertEquals(etape, etape.auRetour(active))
+    }
+
+    @Test
     fun termine_des_que_l_aide_est_activee() = listOf(EtapeGuide.ACTIVER, EtapeGuide.BILAN, EtapeGuide.DEBLOQUER, EtapeGuide.RECOMMENCER).forEach { assertEquals(EtapeGuide.TERMINE, it.auRetour(active = true)) }
 }

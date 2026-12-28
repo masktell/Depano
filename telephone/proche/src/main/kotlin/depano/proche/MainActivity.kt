@@ -1,6 +1,7 @@
 package depano.proche
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.media.projection.MediaProjectionConfig
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(reglages) { if (reglages) assistance.arreter() }
                     var guide by rememberSaveable { mutableStateOf<EtapeGuide?>(null) }
                     var parti by rememberSaveable { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { if (assistance.reglages.vientDEtreMiseAJour()) guide = EtapeGuide.A_JOUR }
                     LifecycleResumeEffect(Unit) {
                         if (parti) guide = guide?.auRetour(ServiceToucher.actif.value != null)
                         parti = false
@@ -72,6 +74,16 @@ class MainActivity : ComponentActivity() {
                             guide = null
                             assistance.demanderCode()
                         },
+                        telecharger = {
+                            miseAJour?.let {
+                                assistance.reglages.noterMiseAJour()
+                                // Sans navigateur, rien ne s'ouvre.
+                                try {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.adresse)))
+                                } catch (_: ActivityNotFoundException) {
+                                }
+                            }
+                        },
                         ouvrir = { page ->
                             parti = true
                             ServiceToucher.revenirApres = page == PageParametres.ACCESSIBILITE
@@ -84,6 +96,7 @@ class MainActivity : ComponentActivity() {
                             code = { if (tactile == null) guide = EtapeGuide.ACTIVER else assistance.demanderCode() }, accepter = ::demanderPartage, refuser = assistance::refuser,
                             arreter = assistance::arreter, reglages = { reglages = true },
                             preparer = { guide = EtapeGuide.ACTIVER },
+                            mettreAJour = { guide = debutMiseAJour(mots) },
                             remettre = {
                                 ServiceToucher.actif.value?.disableSelf()
                                 guide = EtapeGuide.REMETTRE_SOURCES

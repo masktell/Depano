@@ -26,13 +26,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Préparation du téléphone avant une aide, pour que l'aidant puisse toucher l'écran, puis remise des protections après la première. */
+/** Préparation du téléphone avant une aide, pour que l'aidant puisse toucher l'écran ; mise à jour de Dépano C ; remise des protections. */
 enum class EtapeGuide {
     ACTIVER, BILAN, DEBLOQUER, RECOMMENCER, TERMINE,
+    COUPER_BLOCAGE, INSTALLER, A_JOUR,
     REMETTRE_SOURCES, REMETTRE_BLOCAGE, REMIS;
 
     /** Étape à montrer quand le proche revient des Paramètres. */
     fun auRetour(active: Boolean) = when {
+        this == COUPER_BLOCAGE || this == INSTALLER || this == A_JOUR -> this
         active -> TERMINE
         this == ACTIVER || this == RECOMMENCER -> BILAN
         this == DEBLOQUER -> RECOMMENCER
@@ -43,9 +45,14 @@ enum class EtapeGuide {
     fun apresRemise(reperes: Reperes) = if (this == REMETTRE_SOURCES && reperes.bloqueur) REMETTRE_BLOCAGE else REMIS
 }
 
-/** [continuer] passe au code. [ouvrir] quitte Dépano C pour les Paramètres du téléphone. */
+/** Le Bloqueur automatique refuserait l'installation. */
+fun debutMiseAJour(reperes: Reperes) = if (reperes.bloqueur) EtapeGuide.COUPER_BLOCAGE else EtapeGuide.INSTALLER
+
+/** [continuer] passe au code. [ouvrir] quitte Dépano C pour les Paramètres du téléphone, [telecharger] pour le navigateur. */
 @Composable
-fun EcranGuide(etape: EtapeGuide, reperes: Reperes, changer: (EtapeGuide?) -> Unit, continuer: () -> Unit, ouvrir: (PageParametres) -> Unit) = Page(etape) {
+fun EcranGuide(
+    etape: EtapeGuide, reperes: Reperes, changer: (EtapeGuide?) -> Unit, continuer: () -> Unit, telecharger: () -> Unit, ouvrir: (PageParametres) -> Unit,
+) = Page(etape) {
     BackHandler { changer(null) }
     when (etape) {
         EtapeGuide.ACTIVER, EtapeGuide.RECOMMENCER -> {
@@ -88,6 +95,35 @@ fun EcranGuide(etape: EtapeGuide, reperes: Reperes, changer: (EtapeGuide?) -> Un
             Phrase("Votre aidant pourra toucher l'écran à votre place, seulement pendant l'aide que vous aurez acceptée. Ensuite, Dépano C coupera cet accès.")
             GrandBouton("Obtenir un code", continuer)
         }
+        EtapeGuide.COUPER_BLOCAGE -> {
+            Phrase("Mettre à jour Dépano C", 24, FontWeight.Bold)
+            Phrase("Le téléphone a une protection qui empêche cette installation. Il faut la couper quelques minutes. Dépano C vous aidera ensuite à la remettre.", 18)
+            Phrase("Lisez les 3 gestes, puis appuyez sur le bouton bleu.", 18)
+            Geste(1, "Posez le doigt sur l'écran et faites-le glisser vers le haut, jusqu'à voir « Bloqueur automatique ». Appuyez dessus.") { Ligne("Bloqueur automatique") }
+            Geste(2, "En haut de la page, si l'interrupteur est en couleur, appuyez dessus : il devient gris. Si le téléphone demande de confirmer, acceptez. S'il est déjà gris, ne touchez à rien.") { Ligne("Désactivé", interrupteur = true) }
+            Geste(3, RETOUR)
+            GrandBouton("Ouvrir la page Sécurité", { ouvrir(PageParametres.SECURITE) })
+            BoutonSecondaire("C'est fait", { changer(EtapeGuide.INSTALLER) }, Modifier.widthIn(max = 480.dp))
+        }
+        EtapeGuide.INSTALLER -> {
+            Phrase("Télécharger et installer", 24, FontWeight.Bold)
+            Phrase("Vos réglages et le mot de passe de l'aidant sont gardés. Lisez les 4 gestes, puis appuyez sur le bouton bleu, tout en bas : votre navigateur Internet s'ouvre.", 18)
+            Geste(1, "Le téléchargement commence. Si le navigateur demande s'il faut télécharger ce fichier quand même, acceptez.")
+            Geste(2, "Attendez la fin, puis appuyez sur « Ouvrir ». Si vous ne voyez pas ce mot, posez le doigt tout en haut de l'écran, faites-le glisser vers le bas, puis appuyez sur « Depano-C.apk ».") { Ligne("Depano-C.apk", fin = "Ouvrir") }
+            Geste(3, "Le téléphone peut dire que les applis inconnues ne sont pas autorisées. Dans ce cas, appuyez sur « Paramètres », puis sur l'interrupteur gris. Appuyez ensuite une fois sur la flèche « Retour ».") {
+                Question("Pour votre sécurité, l'installation d'applis inconnues n'est pas autorisée.", "Annuler", "Paramètres")
+                Ligne(reperes.source, interrupteur = true)
+            }
+            Geste(4, "Le téléphone demande s'il faut mettre à jour. Appuyez sur « Mettre à jour ». Dépano C se ferme : c'est normal. À la fin, appuyez sur « Ouvrir ».") {
+                Question("Voulez-vous mettre à jour cette appli ?", "Annuler", "Mettre à jour")
+            }
+            GrandBouton("Télécharger", telecharger)
+        }
+        EtapeGuide.A_JOUR -> {
+            Phrase("Dépano C est à jour", 28, FontWeight.Bold)
+            Phrase("Il reste à remettre les protections du téléphone coupées pour l'installation. Dépano C vous montre chaque geste.")
+            GrandBouton("Remettre ces protections", { changer(EtapeGuide.REMETTRE_SOURCES) })
+        }
         EtapeGuide.REMETTRE_SOURCES -> {
             Phrase("Votre aidant ne peut plus toucher l'écran", 24, FontWeight.Bold)
             Phrase("Dépano C a coupé l'accès elle-même. Il reste à interdire de nouveau l'installation d'applications inconnues. Lisez les 3 gestes, puis appuyez sur le bouton bleu.", 18)
@@ -119,7 +155,7 @@ fun EcranGuide(etape: EtapeGuide, reperes: Reperes, changer: (EtapeGuide?) -> Un
     }
     when (etape) {
         EtapeGuide.TERMINE, EtapeGuide.REMIS -> Unit
-        EtapeGuide.REMETTRE_SOURCES, EtapeGuide.REMETTRE_BLOCAGE -> TextButton({ changer(null) }) { Text("Plus tard", fontSize = 18.sp) }
+        EtapeGuide.COUPER_BLOCAGE, EtapeGuide.INSTALLER, EtapeGuide.A_JOUR, EtapeGuide.REMETTRE_SOURCES, EtapeGuide.REMETTRE_BLOCAGE -> TextButton({ changer(null) }) { Text("Plus tard", fontSize = 18.sp) }
         else -> TextButton(continuer) { Text("Continuer sans laisser toucher l'écran", fontSize = 18.sp, textAlign = TextAlign.Center) }
     }
 }

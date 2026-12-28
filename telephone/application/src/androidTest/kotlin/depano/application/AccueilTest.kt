@@ -51,7 +51,7 @@ class AccueilTest {
     fun le_smartphone_prend_le_relais_de_l_ordinateur() {
         afficher(MiseAJour("0.3.0", "https://depano.test/Depano-S.apk"))
         prendreLeSmartphone()
-        ecran.onNodeWithText("Version 0.3.0 disponible").assertIsDisplayed()
+        ecran.onNodeWithText("Nouvelle version 0.3.0 disponible").assertIsDisplayed()
         ecran.onNodeWithText("Code du PC").assertDoesNotExist()
         ecran.onNodeWithText("Code du téléphone").performTextInput("482915")
         ecran.onNodeWithText("Mot de passe").performTextInput("Clé d'été")
@@ -84,7 +84,7 @@ class AccueilTest {
     @Test
     fun nouvelle_version_annoncee_sur_l_ordinateur() {
         afficher(MiseAJour("0.3.0", "https://depano.test/Depano-S.apk"))
-        ecran.onNodeWithText("Version 0.3.0 disponible").assertIsDisplayed()
+        ecran.onNodeWithText("Nouvelle version 0.3.0 disponible").assertIsDisplayed()
         ecran.onNodeWithText("Télécharger").assertIsDisplayed()
         ecran.onNodeWithText("Aider un proche").assertIsDisplayed()
     }

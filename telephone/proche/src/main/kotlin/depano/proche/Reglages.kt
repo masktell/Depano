@@ -23,9 +23,21 @@ class Reglages(contexte: Context) {
         get() = fichier.getLong(REMISES, 0) == installation
         set(oui) = fichier.edit().putLong(REMISES, if (oui) installation else 0).apply()
 
+    /** Retient qu'une mise à jour est en cours, pour finir le guide une fois la nouvelle version ouverte. */
+    fun noterMiseAJour() = fichier.edit().putLong(MISE_A_JOUR, installation).apply()
+
+    /** Vrai une seule fois, à la première ouverture de la version installée avec le guide. */
+    fun vientDEtreMiseAJour(): Boolean {
+        val avant = fichier.getLong(MISE_A_JOUR, 0)
+        if (avant == 0L || avant == installation) return false
+        fichier.edit().remove(MISE_A_JOUR).apply()
+        return true
+    }
+
     private val installation = contexte.packageManager.getPackageInfo(contexte.packageName, 0).lastUpdateTime
 
     private companion object {
+        const val MISE_A_JOUR = "miseAJour"
         const val REMISES = "protectionsRemises"
         const val SERVEUR = "serveur"
         const val MOT_DE_PASSE = "motDePasse"

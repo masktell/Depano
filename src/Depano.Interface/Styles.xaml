@@ -8,6 +8,8 @@
     <SolidColorBrush x:Key="Alerte" Color="#B3261E"/>
     <SolidColorBrush x:Key="TexteAlerte" Color="#FF9C92"/>
     <SolidColorBrush x:Key="Surligneur" Color="#FFD84A"/>
+    <SolidColorBrush x:Key="Orange" Color="#FF9A3D"/>
+    <SolidColorBrush x:Key="SurOrange" Color="#241200"/>
 
     <!-- Fond quadrillé, comme le logo. -->
     <DrawingBrush x:Key="Fond" TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute">

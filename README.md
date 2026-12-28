@@ -29,6 +29,13 @@ Sur un téléphone Samsung, si l'installation reste bloquée : ouvrez **Paramèt
 
 Dépano C montre ensuite, geste par geste, comment permettre à l'aidant de toucher l'écran. Elle coupe cet accès à la fin de chaque aide. Son bouton **Remettre ces protections** guide pour rétablir ce qui a été coupé pendant l'installation.
 
+### Mettre à jour
+
+À l'ouverture, chaque programme cherche s'il existe une version plus récente. Si c'est le cas, un bandeau orange s'affiche en haut, avec un bouton **Télécharger**. Les réglages et le mot de passe sont gardés.
+
+- **Dépano C sur Android** montre chaque geste, puis aide à remettre les protections du téléphone.
+- **Dépano C sur PC** : lancez le nouveau fichier à la place de l'ancien.
+
 ## Où en est le projet
 
 | Étape | Contenu | État |

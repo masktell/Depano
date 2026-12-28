@@ -117,7 +117,7 @@ public class FenetreTests
         modele.Vpn = false;
         modele.MiseAJour = new MiseAJour(new Version(0, 3, 0), new Uri("https://depano.test/Depano-C.exe"));
         Laisser();
-        Assert.Contains("Une nouvelle version de Dépano C est disponible.", Textes(f));
+        Assert.Equal("Nouvelle version 0.3.0 disponible", Textes(f).First());
         Uri? demandee = null;
         f.Telecharger += a => demandee = a;
         Trouver<Button>(f).Single(b => b.Content is "Télécharger").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

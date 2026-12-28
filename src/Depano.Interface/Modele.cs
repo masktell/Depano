@@ -98,6 +98,7 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
         set
         {
             _miseAJour = value;
+            Change(nameof(MiseAJour));
             Change(nameof(VoirMiseAJour));
         }
     }

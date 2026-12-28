@@ -25,6 +25,8 @@ Dépano C retire elle-même l'accès à l'écran à la fin de chaque aide, ou ap
 
 Après la première aide qui suit une installation, **Remettre ces protections** guide pour interdire de nouveau les applications inconnues et, sur Samsung depuis Android 14, réactiver le Bloqueur automatique.
 
+Quand une version plus récente est publiée, un bandeau orange l'annonce en haut de l'écran, hors d'une aide. Il ouvre un guide : couper le Bloqueur automatique sur Samsung depuis Android 14, télécharger, autoriser l'installation, mettre à jour. À la première ouverture de la nouvelle version, Dépano C propose de remettre ces protections.
+
 Le service d'accessibilité n'agit que sur les actions reçues pendant une séance acceptée. Il ne lit le contenu que du champ où l'aidant écrit.
 
 ## Protocole
