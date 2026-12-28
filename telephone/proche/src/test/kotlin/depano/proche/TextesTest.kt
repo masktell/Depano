@@ -53,4 +53,15 @@ class TextesTest {
         assertEquals(Taille(1920, 886), reduire(Taille(2340, 1080), 1920))
         assertEquals(Taille(720, 1600), reduire(Taille(721, 1600), 1920))
     }
+
+    @Test
+    fun accord_bloque_le_temps_de_lire() {
+        assertEquals("Oui, accepter (5)", boutonAccepter(5))
+        assertEquals("Oui, accepter", boutonAccepter(0))
+    }
+
+    @Test
+    fun avancement_visible_avant_l_aide() {
+        assertEquals(listOf(0, 1, 1, 2, null, null), listOf(Etat.Accueil, Etat.Preparation, Etat.Code("482915", 0), Etat.Demande, Etat.EnCours, Etat.Fin(MotifArret.REFUSEE)).map { it.avancement })
+    }
 }

@@ -11,6 +11,8 @@
     <SolidColorBrush x:Key="Orange" Color="#FF9A3D"/>
     <SolidColorBrush x:Key="SurOrange" Color="#241200"/>
 
+    <SolidColorBrush x:Key="EtapeAVenir" Color="#2B3A55"/>
+
     <!-- Fond quadrillé, comme le logo. -->
     <DrawingBrush x:Key="Fond" TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute">
         <DrawingBrush.Drawing>
@@ -28,6 +30,11 @@
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource Encre}"/>
         <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
+    </Style>
+
+    <Style x:Key="NomEtape" TargetType="TextBlock" BasedOn="{StaticResource Phrase}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="AutomationProperties.LiveSetting" Value="Off"/>
     </Style>
 
     <Style x:Key="Grand" TargetType="Button">
@@ -58,6 +65,9 @@
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Fond" Property="Opacity" Value="0.7"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Fond" Property="Opacity" Value="0.55"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -129,6 +139,13 @@
         <Setter Property="TextAlignment" Value="Left"/>
         <Setter Property="LineHeight" Value="27"/>
         <Setter Property="Margin" Value="0,7,0,0"/>
+    </Style>
+
+    <Style x:Key="QuestionCadre" TargetType="TextBlock" BasedOn="{StaticResource Phrase}">
+        <Setter Property="FontSize" Value="23"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="TextAlignment" Value="Left"/>
+        <Setter Property="Foreground" Value="{StaticResource Surligneur}"/>
     </Style>
 
     <!-- Passage important : gras et surligné. -->

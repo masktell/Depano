@@ -8,11 +8,13 @@ import java.util.Locale
 
 /**
  * Mots que le proche lit sur son téléphone. Ils changent avec la version d'Android et la marque.
+ * [listeAOuvrir] : [liste] est une ligne à toucher, et non le titre au-dessus de Dépano C.
  * [blocage] : Android peut d'abord refuser l'activation. [bloqueur] : le téléphone a un « Bloqueur automatique », à
  * couper pour installer Dépano C. [sourceDansUnePage] : l'interrupteur d'une application est sur sa propre page.
  */
 data class Reperes(
     val liste: String,
+    val listeAOuvrir: Boolean,
     val interrupteur: String,
     val blocage: Boolean,
     val deblocage: String,
@@ -33,6 +35,7 @@ fun reperes(marque: String, version: Int, lire: (String, String) -> String? = { 
     val nom = "Dépano C"
     return Reperes(
         liste = if (samsung) "Applications installées" else lire(PARAMETRES, "user_installed_services_category_title") ?: "Applications téléchargées",
+        listeAOuvrir = samsung,
         interrupteur = if (samsung) "Désactivé" else "Utiliser $nom",
         // Les « paramètres restreints » existent depuis Android 13.
         blocage = version >= 33,

@@ -85,17 +85,18 @@ public class FenetreTests
 
         modele.Recevoir(new EtatInterface(Etape.Code, "482915", 300));
         Laisser();
-        Assert.Equal(["Dictez ce code au téléphone", "482 915", modele.Decompte, "Nouveau code", "Réglages de l'aidant"], Textes(f));
+        Assert.Equal(["1. Appeler", "2. Dicter", "3. Accepter", "Dictez ces chiffres à votre aidant", "482 915", modele.Decompte,
+            "Pas encore au téléphone ? Appelez d'abord votre aidant.", "Nouveau code", "Réglages de l'aidant"], Textes(f));
         Assert.Equal("4 8 2 9 1 5", AutomationProperties.GetName(Trouver<TextBlock>(f).Single(t => t.Text == "482 915")));
         Capturer(f, "code");
 
         modele.Recevoir(new EtatInterface(Etape.Demande, Reste: 60, Demande: 1));
         Laisser();
-        Assert.Equal(["Quelqu'un veut prendre la main sur cet ordinateur.",
-            "AVANT D'ACCEPTER", "Assurez-vous que c'est bien votre aidant au téléphone.",
-            "Reconnaissez sa voix. S'il le faut, posez-lui une question dont lui seul connaît la réponse.",
-            "Au moindre doute, appuyez sur Refuser et raccrochez.", "Refuser", "Accepter"], Textes(f));
-        Assert.Contains("bien votre aidant", Forts(f));
+        Assert.Equal(["1. Appeler", "2. Dicter", "3. Accepter", "Est-ce bien votre aidant au téléphone ?",
+            "Vous reconnaissez sa voix ?", "Votre aidant va voir tout votre écran et pouvoir s'en servir.",
+            "Un inconnu vous a appelé ?", "Banque, Microsoft, police : c'est une arnaque. Refusez et raccrochez.",
+            "Non, refuser", "Oui, accepter (5)"], Textes(f));
+        Assert.Equal([true, false], Trouver<Button>(f).Select(b => b.IsEnabled));
         var boutons = Trouver<Button>(f).ToArray();
         Assert.Same(boutons[0], FocusManager.GetFocusedElement(f));
         Assert.All(boutons, b => Assert.False(b.IsDefault));

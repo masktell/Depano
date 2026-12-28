@@ -123,9 +123,46 @@ public class ModeleTests
         Recevoir(Etape.Demande, reste: 60, demande: 7);
         Assert.True(_modele.VoirDemande);
         Assert.False(_modele.VoirCode || _modele.VoirMessage);
+        _horloge.Advance(TimeSpan.FromSeconds(5));
         _modele.Accepter();
         _modele.Refuser();
         Assert.Equal([new Accepter(7), new Refuser(7)], _demandes);
+    }
+
+    [Fact]
+    public void Accord_possible_apres_cinq_secondes()
+    {
+        Recevoir(Etape.Demande, reste: 60, demande: 7);
+        Assert.Equal((false, "Oui, accepter (5)"), (_modele.PeutAccepter, _modele.BoutonAccepter));
+        _modele.Accepter();
+        Assert.Empty(_demandes);
+        var changements = new List<string?>();
+        _modele.PropertyChanged += (_, e) => changements.Add(e.PropertyName);
+        _horloge.Advance(TimeSpan.FromSeconds(2));
+        _modele.Battre();
+        Assert.Equal("Oui, accepter (3)", _modele.BoutonAccepter);
+        Assert.Equal([nameof(Modele.PeutAccepter), nameof(Modele.BoutonAccepter)], changements);
+        // La même demande, reçue de nouveau, ne relance pas l'attente.
+        Recevoir(Etape.Demande, reste: 58, demande: 7);
+        _horloge.Advance(TimeSpan.FromSeconds(3));
+        Assert.Equal((true, "Oui, accepter"), (_modele.PeutAccepter, _modele.BoutonAccepter));
+        Recevoir(Etape.Demande, reste: 60, demande: 8);
+        Assert.False(_modele.PeutAccepter);
+        _modele.Refuser();
+        Assert.Equal([new Refuser(8)], _demandes);
+    }
+
+    [Fact]
+    public void Avancement()
+    {
+        Recevoir(Etape.Preparation);
+        Assert.False(_modele.VoirEtapes);
+        Recevoir(Etape.Code, "482915", 300);
+        Assert.True(_modele.VoirEtapes);
+        Recevoir(Etape.Demande, reste: 60, demande: 1);
+        Assert.True(_modele.VoirEtapes);
+        Recevoir(Etape.EnCours);
+        Assert.False(_modele.VoirEtapes);
     }
 
     [Fact]

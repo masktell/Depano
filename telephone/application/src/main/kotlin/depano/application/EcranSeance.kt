@@ -1,5 +1,7 @@
 package depano.application
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.RowScope
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -9,14 +11,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -28,8 +26,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -74,7 +70,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import depano.gestes.Gestes
@@ -104,10 +99,9 @@ fun EcranSeance(seance: SeanceTelephone, enMain: Boolean = false, changerMain: (
     }
 
     val affiche = ecran
-    // Le clavier recouvre le bas du smartphone, où le téléphone aidé montre le sien. Les boutons montent au-dessus.
-    val (clavier, navigation) = WindowInsets.ime to WindowInsets.navigationBars
+    val sansBoutons by seance.sansBoutons.collectAsState()
     val marges = if (telephone == true) Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)) else Modifier.safeDrawingPadding()
-    Column(Modifier.fillMaxSize().background(Color.Black).then(marges)) {
+    Box(Modifier.fillMaxSize().background(Color.Black).then(marges)) {
         if (etat.etablie && affiche != null && telephone != true && !enMain) {
             PriseEnMain(seance, affiche, coupure = etat == EtatSeance.Reconnexion)
         } else {
@@ -123,14 +117,12 @@ fun EcranSeance(seance: SeanceTelephone, enMain: Boolean = false, changerMain: (
             }
             val image = telephone == true && etat.etablie && affiche != null
             SalleEnAttente(
-                Modifier.weight(1f).fillMaxWidth(), enMain = enMain, choisir = changerMain, appareil = Appareil(telephone, pleinEcran = image),
+                Modifier.fillMaxSize(), enMain = enMain, boutons = if (sansBoutons) HAUTEUR_BARRE else 0.dp, choisir = changerMain, appareil = Appareil(telephone, pleinEcran = image),
                 telephone = { if (image) ImageMobile(seance, affiche, coupure = etat == EtatSeance.Reconnexion) else attente() },
             ) { attente() }
-            Row(
-                Modifier.offset { IntOffset(0, -(clavier.getBottom(this) - navigation.getBottom(this)).coerceAtLeast(0)) }
-                    .fillMaxWidth().background(Color.Black).padding(8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                if (image) BoutonsMobile(seance, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
-                BoutonStop(seance::arreter)
+            // Une fois affiché, le téléphone aidé montre lui-même son clavier et de quoi arrêter l'aide.
+            if (!image || sansBoutons) Barre(Modifier.align(Alignment.BottomCenter)) {
+                if (image) BoutonsMobile(seance, Modifier.weight(1f)) else BoutonArreter(seance::arreter, Modifier.width(96.dp))
             }
         }
     }
@@ -170,9 +162,9 @@ private fun PriseEnMain(seance: SeanceTelephone, ecran: EcranPc, coupure: Boolea
     }
     if (legende) LegendeGestes { legende = false }
 
-    Column {
+    Box {
         Box(
-            Modifier.weight(1f).fillMaxWidth().clipToBounds()
+            Modifier.fillMaxSize().clipToBounds()
                 .onSizeChanged {
                     vue.redimensionner(it.width.toFloat(), it.height.toFloat())
                     mouvement++
@@ -194,19 +186,24 @@ private fun PriseEnMain(seance: SeanceTelephone, ecran: EcranPc, coupure: Boolea
                 }
             }
         }
-        if (touches) BarreTouches(gestes, maintenues) { maintenues = gestes.maintenues }
-        Row(Modifier.fillMaxWidth().padding(8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            // STOP reste visible même si les autres boutons ne tiennent pas.
-            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-                Clavier(gestes) { maintenues = gestes.maintenues }
-                BoutonBarre("Touches") { touches = !touches }
-                BoutonEcran(ecran) {
+        Column(
+            Modifier.align(Alignment.BottomCenter).onSizeChanged {
+                vue.reserver(it.height.toFloat())
+                mouvement++
+            },
+        ) {
+            if (touches) BarreTouches(gestes, maintenues) { maintenues = gestes.maintenues }
+            Barre {
+                val part = Modifier.weight(1f)
+                Clavier(gestes, part) { maintenues = gestes.maintenues }
+                BoutonBarre(R.drawable.touches, "Touches", part) { touches = !touches }
+                BoutonEcran(ecran, part) {
                     gestes.choisirEcran(it)
                     choix++
                 }
-                MenuPlus(droits, { gestes.elever(); maintenues = gestes.maintenues }, gestes::redemarrer) { legende = true }
+                MenuPlus(droits, { gestes.elever(); maintenues = gestes.maintenues }, gestes::redemarrer, part) { legende = true }
+                BoutonArreter(seance::arreter, part)
             }
-            BoutonStop(seance::arreter)
         }
     }
 }
@@ -269,7 +266,7 @@ private fun Ecran(seance: SeanceTelephone, salle: Salle, mouvement: () -> Int, p
 
 /** Champ invisible : ce qui y est tapé est aussitôt reproduit sur le PC. */
 @Composable
-internal fun Clavier(gestes: Gestes, icone: Boolean = false, apres: () -> Unit) {
+internal fun Clavier(gestes: Gestes, modifier: Modifier = Modifier, apres: () -> Unit) {
     val saisie = remember { Saisie(gestes) }
     val foyer = remember { FocusRequester() }
     val clavier = LocalSoftwareKeyboardController.current
@@ -297,14 +294,18 @@ internal fun Clavier(gestes: Gestes, icone: Boolean = false, apres: () -> Unit) 
         clavier?.show()
         Unit
     }
-    if (icone) BoutonIcone(R.drawable.clavier, "Clavier", ouvrir) else BoutonBarre("Clavier", ouvrir)
+    BoutonBarre(R.drawable.clavier, "Clavier", modifier, action = ouvrir)
 }
 
+internal val HAUTEUR_BARRE = 72.dp
+
+/** Boutons posés sur la salle ou sur l'écran aidé. */
 @Composable
-private fun BoutonStop(arreter: () -> Unit) = Button(
-    arreter,
-    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3261E), contentColor = Color.White),
-) { Text("STOP") }
+internal fun Barre(modifier: Modifier = Modifier, boutons: @Composable RowScope.() -> Unit) =
+    Row(modifier.fillMaxWidth().padding(8.dp), Arrangement.spacedBy(6.dp, Alignment.End), Alignment.CenterVertically, boutons)
+
+@Composable
+internal fun BoutonArreter(arreter: () -> Unit, modifier: Modifier) = BoutonBarre(R.drawable.arreter, "Arrêter", modifier, Color(0xFFB3261E), arreter)
 
 /** Un doigt posé là où [horsEcran] est vrai fait tourner la salle, sans rien envoyer au PC. */
 internal suspend fun PointerInputScope.suivreGestes(

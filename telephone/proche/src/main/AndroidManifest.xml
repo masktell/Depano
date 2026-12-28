@@ -11,6 +11,10 @@
     <queries>
         <package android:name="com.android.settings" />
         <package android:name="com.android.systemui" />
+        <!-- Pour lire les gestes à voix haute. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application

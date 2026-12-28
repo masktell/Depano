@@ -2,12 +2,8 @@ package depano.application
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,11 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import depano.gestes.Doigt
-import depano.gestes.Gestes
-import depano.gestes.Vue
 
 /** Écran du téléphone aidé, à la place de celui du smartphone tenu en main. */
 @Composable
@@ -81,18 +74,11 @@ internal fun ImageMobile(seance: SeanceTelephone, ecran: EcranPc, coupure: Boole
     }
 }
 
-/** Clavier, sous le smartphone, et boutons d'Android si l'image du téléphone aidé ne les montre pas. */
+/** Boutons d'Android, quand le téléphone aidé se commande par gestes et n'en montre pas. */
 @Composable
 internal fun BoutonsMobile(seance: SeanceTelephone, modifier: Modifier = Modifier) {
     val doigt = remember { Doigt(seance::agir) }
-    val texte = remember { Gestes(Vue(1f, 1f, 1, 1), 1f, 1f, seance::agir) }
-    val sansBoutons by seance.sansBoutons.collectAsState()
-    Row(modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-        if (sansBoutons) {
-            BoutonIcone(R.drawable.recents, "Applications récentes") { doigt.systeme("recents") }
-            BoutonIcone(R.drawable.accueil, "Accueil") { doigt.systeme("accueil") }
-            BoutonIcone(R.drawable.retour, "Retour") { doigt.systeme("retour") }
-        }
-        Clavier(texte, icone = true) {}
-    }
+    BoutonBarre(R.drawable.recents, "Récents", modifier) { doigt.systeme("recents") }
+    BoutonBarre(R.drawable.accueil, "Accueil", modifier) { doigt.systeme("accueil") }
+    BoutonBarre(R.drawable.retour, "Retour", modifier) { doigt.systeme("retour") }
 }

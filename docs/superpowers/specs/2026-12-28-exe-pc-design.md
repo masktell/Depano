@@ -22,7 +22,7 @@ Dépano pour Windows est un seul fichier, `Depano.exe`, sans installation. Le pa
 2. L'aidant saisit le code et son mot de passe. Le parent accepte. L'image arrive sur le téléphone.
 3. Si le dépannage l'exige, l'aidant appuie sur **Plus → Passer en administrateur**. Le téléphone affiche : « Demandez à votre proche de cliquer sur Oui. »
 4. Le parent clique sur « Oui ». L'image revient et l'aidant agit aussi dans les programmes administrateur, jusqu'à la fin de la séance.
-5. « ARRÊTER » sur le PC, STOP sur le téléphone ou la fermeture de la fenêtre terminent tout, y compris la partie administrateur.
+5. « ARRÊTER » sur le PC, « Arrêter » sur le téléphone ou la fermeture de la fenêtre terminent tout, y compris la partie administrateur.
 
 | Situation | Comportement |
 |---|---|

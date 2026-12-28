@@ -22,13 +22,15 @@ class Presentation(salle: Salle, part: Float) {
 
     init {
         val vue = salle.vue
+        // Les boutons du bas ne cachent pas le smartphone.
+        val hauteurLibre = vue.hauteurVue - vue.reserveBas
         val repos = vue.largeur / vue.zoom * LARGEUR_IMAGE
         // Sur un téléphone, les images occupent toute la largeur : leurs côtés, où la main s'arrête, ne se voient pas.
-        val pleineLargeur = vue.largeurVue * SMARTPHONE_LARGEUR * PROPORTION <= vue.hauteurVue * PART_HAUTEUR_MAXIMUM
-        val fin = if (pleineLargeur) vue.largeurVue else min(vue.largeurVue, vue.hauteurVue * PART_HAUTEUR / PROPORTION / SMARTPHONE_LARGEUR)
+        val pleineLargeur = vue.largeurVue * SMARTPHONE_LARGEUR * PROPORTION <= hauteurLibre * PART_HAUTEUR_MAXIMUM
+        val fin = if (pleineLargeur) vue.largeurVue else min(vue.largeurVue, hauteurLibre * PART_HAUTEUR / PROPORTION / SMARTPHONE_LARGEUR)
         val l = repos + (fin - repos) * part
         val (x0, y0) = vue.largeurVue / 2 to vue.hauteurVue / 2
-        val bas = vue.hauteurVue * (1 - ESPACE_BAS) - fin * (SMARTPHONE_LARGEUR * PROPORTION / 2 + CENTRE_Y)
+        val bas = hauteurLibre * (1 - ESPACE_BAS) - fin * (SMARTPHONE_LARGEUR * PROPORTION / 2 + CENTRE_Y)
         val y = y0 + (bas - y0) * part
         val h = l * HAUTEUR_IMAGE
         image = Cadre(x0 - l / 2, y - h / 2, x0 + l / 2, y + h / 2)

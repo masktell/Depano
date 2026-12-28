@@ -7,8 +7,8 @@ Aider un proche sur son téléphone Android comme sur son PC : l'aidant voit l'�
 ## Déroulement
 
 1. À la première ouverture, l'aidant donne l'adresse de son serveur et choisit un mot de passe. Une alerte met en garde contre les arnaques, et une case confirme que l'aidant a été reconnu.
-2. Le proche appuie sur **Obtenir un code**. Si l'accès à l'écran est coupé, le guide s'ouvre d'abord. Il dicte ensuite le code. Le code dure 5 minutes et trois essais erronés l'annulent.
-3. L'aidant est vérifié, puis le proche voit la question et l'alerte. **Refuser** est au premier plan. Sans réponse au bout de 3 minutes, la demande est annulée.
+2. Le proche appelle l'aidant, puis appuie sur **Mon aidant est au téléphone**. Si l'accès à l'écran est coupé, le guide s'ouvre d'abord. Il dicte ensuite le code. Le code dure 5 minutes et trois essais erronés l'annulent.
+3. L'aidant est vérifié, puis le proche voit la question « Est-ce bien votre aidant au téléphone ? » et l'alerte. **Non, refuser** est au premier plan ; **Oui, accepter** reste bloqué 5 secondes, le temps de lire. Sans réponse au bout de 3 minutes, la demande est annulée.
 4. S'il accepte, Android demande à son tour de confirmer le partage de l'écran.
 5. Pendant l'aide, un bandeau **Aide en cours — Arrêter** reste au-dessus de toutes les applications. Une notification ramène aussi à Dépano C.
 
@@ -24,6 +24,10 @@ Une application installée hors du Play Store n'a pas accès à l'accessibilité
 Dépano C retire elle-même l'accès à l'écran à la fin de chaque aide, ou après 15 minutes sans aide. Si la connexion est perdue, ce délai laisse le temps de reprendre.
 
 Après la première aide qui suit une installation, **Remettre ces protections** guide pour interdire de nouveau les applications inconnues et, sur Samsung depuis Android 14, réactiver le Bloqueur automatique.
+
+Les trois étapes, Appeler, Dicter et Accepter, restent affichées en haut. Le guide lit ses gestes à voix haute si le proche le demande, et continue plus lentement pendant qu'il est dans les Paramètres. Si l'accès n'a pas été donné, il montre une capture de la ligne « Dépano C » grisée par Android : quand le proche la reconnaît, il explique comment la débloquer.
+
+Dans Dépano S, l'image du téléphone aidé occupe tout l'écran, sans bouton en dessous : son clavier et l'arrêt de l'aide se touchent dans l'image. S'il se commande par gestes, Récents, Accueil et Retour sont posés en bas.
 
 Quand une version plus récente est publiée, un bandeau orange l'annonce en haut de l'écran, hors d'une aide. Il ouvre un guide : couper le Bloqueur automatique sur Samsung depuis Android 14, télécharger, autoriser l'installation, mettre à jour. À la première ouverture de la nouvelle version, Dépano C propose de remettre ces protections.
 

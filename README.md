@@ -27,7 +27,7 @@ Les applications ne viennent pas du Play Store : le téléphone demande donc con
 
 Sur un téléphone Samsung, si l'installation reste bloquée : ouvrez **Paramètres**, puis **Sécurité et confidentialité**, puis **Bloqueur automatique**, et désactivez-le le temps de l'installation.
 
-Dépano C montre ensuite, geste par geste, comment permettre à l'aidant de toucher l'écran. Elle coupe cet accès à la fin de chaque aide. Son bouton **Remettre ces protections** guide pour rétablir ce qui a été coupé pendant l'installation.
+Dépano C montre ensuite, geste par geste, comment permettre à l'aidant de toucher l'écran, et peut lire ces gestes à voix haute. Elle coupe cet accès à la fin de chaque aide. Son bouton **Remettre ces protections** guide pour rétablir ce qui a été coupé pendant l'installation.
 
 ### Mettre à jour
 

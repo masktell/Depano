@@ -26,6 +26,10 @@ class Vue(
     var zoom = 1f
         private set
 
+    /** Hauteur des boutons posés sur le bas de la vue. */
+    var reserveBas = 0f
+        private set
+
     /** Coin de l'image, dans la vue. */
     var gauche = 0f
         private set
@@ -38,6 +42,11 @@ class Vue(
     val hauteur get() = hauteurEcran * echelle
 
     init {
+        centrer()
+    }
+
+    fun reserver(hauteur: Float) {
+        reserveBas = hauteur
         borner()
     }
 
@@ -83,7 +92,7 @@ class Vue(
         largeurEcran = largeur
         hauteurEcran = hauteur
         zoom = 1f
-        borner()
+        centrer()
     }
 
     private fun placer(px: Float, py: Float, x: Float, y: Float) {
@@ -92,14 +101,20 @@ class Vue(
         borner()
     }
 
-    /** L'image est centrée si elle tient dans la vue, sinon elle la remplit. */
-    private fun borner() {
-        gauche = borner(gauche, largeurVue - largeurEcran * echelle)
-        haut = borner(haut, hauteurVue - hauteurEcran * echelle)
+    private fun centrer() {
+        gauche = (largeurVue - largeur) / 2
+        haut = (hauteurVue - hauteur) / 2
+        borner()
     }
 
-    private fun borner(origine: Float, reste: Float) =
-        if (reste >= 2 * marge - 0.01f) reste / 2 else max(reste - marge, min(marge, origine))
+    /** L'image est centrée si elle tient dans la vue, sinon elle la remplit. Son bas peut toujours monter au-dessus des boutons. */
+    private fun borner() {
+        gauche = borner(gauche, largeurVue - largeurEcran * echelle, 0f)
+        haut = borner(haut, hauteurVue - hauteurEcran * echelle, reserveBas)
+    }
+
+    private fun borner(origine: Float, reste: Float, reserve: Float) =
+        if (reste >= 2 * (marge + reserve) - 0.01f) reste / 2 else max(reste - marge - reserve, min(max(marge, reste / 2), origine))
 
     private companion object {
         /** Sous 1, l'aidant s'éloigne de l'écran et voit la salle, le temps du geste. */

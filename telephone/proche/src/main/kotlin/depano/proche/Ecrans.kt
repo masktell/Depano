@@ -1,5 +1,11 @@
 package depano.proche
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -63,6 +69,24 @@ class Commandes(
 internal val ROUGE = Color(0xFFB42318)
 private val SURLIGNEUR = Color(0xFFFFD84A)
 
+private const val LECTURE_S = 5
+
+/** Étapes [noms], celle en cours ayant le rang [actuelle]. */
+@Composable
+internal fun Avancement(noms: List<String>, actuelle: Int) = Row(
+    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
+        .clearAndSetSemantics { contentDescription = "Étape ${actuelle + 1} sur ${noms.size} : ${noms[actuelle].substringAfter(". ")}" },
+    Arrangement.spacedBy(6.dp),
+) {
+    noms.forEachIndexed { i, nom ->
+        val couleur = MaterialTheme.colorScheme.primary
+        Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
+            Box(Modifier.fillMaxWidth().height(8.dp).background(if (i == actuelle) couleur else if (i < actuelle) couleur.copy(alpha = .5f) else Color(0xFF2B3A55), CircleShape))
+            Text(nom, fontSize = 15.sp, fontWeight = if (i == actuelle) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+        }
+    }
+}
+
 /** Colonne centrée, qui défile si le texte est agrandi. Elle s'ouvre en haut à chaque nouvelle [page]. [bandeau] reste au-dessus. */
 @Composable
 internal fun Page(page: Any? = null, bandeau: @Composable () -> Unit = {}, contenu: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -115,13 +139,19 @@ internal fun fort(texte: String) = buildAnnotatedString {
 
 @Composable
 fun EcranPrincipal(etat: Etat, tactile: Boolean, miseAJour: MiseAJour?, protectionsRemises: Boolean, reperes: Reperes, commandes: Commandes) = Page(
-    etat, bandeau = { if (miseAJour != null && etat.auRepos) BandeauVersion(miseAJour.numero, telecharger = commandes.mettreAJour) },
+    etat,
+    bandeau = {
+        if (miseAJour != null && etat.auRepos) BandeauVersion(miseAJour.numero, telecharger = commandes.mettreAJour)
+        etat.avancement?.let { Avancement(ETAPES, it) }
+    },
 ) {
     BackHandler(etat is Etat.Code || etat == Etat.Demande, commandes.arreter)
     when (etat) {
         Etat.Accueil -> {
-            Phrase("Appelez d'abord votre aidant au téléphone. Appuyez ensuite sur le bouton bleu : 6 chiffres s'afficheront, à lui lire.")
-            GrandBouton("Obtenir un code", commandes.code)
+            Phrase("Besoin d'aide ?", 30, FontWeight.Bold)
+            Phrase("Appelez d'abord votre aidant au téléphone.")
+            Phrase("Quand il vous répond, appuyez ici :")
+            GrandBouton("Mon aidant est au téléphone", commandes.code)
         }
         Etat.Preparation -> Phrase("Un instant…")
         is Etat.Code -> CodeAffiche(etat, commandes.arreter)
@@ -139,8 +169,8 @@ fun EcranPrincipal(etat: Etat, tactile: Boolean, miseAJour: MiseAJour?, protecti
     if (!tactile && (etat is Etat.Code || etat.enSeance)) Preparation(commandes.preparer)
     if (!protectionsRemises && etat is Etat.Fin) RemiseEnEtat(commandes.remettre)
     if (etat == Etat.Accueil || etat is Etat.Fin) {
-        if (!protectionsRemises && etat == Etat.Accueil) TextButton(commandes.remettre) { Text("Remettre les protections du téléphone", fontSize = 16.sp) }
-        TextButton(commandes.reglages) { Text("Réglages de l'aidant", fontSize = 16.sp) }
+        if (!protectionsRemises && etat == Etat.Accueil) TextButton(commandes.remettre) { Text("Remettre les protections du téléphone", fontSize = 18.sp) }
+        TextButton(commandes.reglages) { Text("Réglages de l'aidant", fontSize = 18.sp) }
     }
 }
 
@@ -153,7 +183,7 @@ private fun CodeAffiche(etat: Etat.Code, annuler: () -> Unit) {
             reste = resteSecondes(etat.limite)
         }
     }
-    Phrase("Lisez ces 6 chiffres à votre aidant, un par un")
+    Phrase("Dictez ces chiffres à votre aidant", 26, FontWeight.Bold)
     Text(
         etat.code.chunked(3).joinToString(" "),
         // Un lecteur d'écran dit les chiffres un à un.
@@ -161,8 +191,8 @@ private fun CodeAffiche(etat: Etat.Code, annuler: () -> Unit) {
         fontSize = 60.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1,
     )
     Phrase(decompte(reste), 18)
-    Phrase("Gardez cette page ouverte. Quand votre aidant aura tapé le code, une question s'affichera ici.", 18)
-    TextButton(annuler) { Text("Annuler", fontSize = 18.sp) }
+    Phrase("Puis attendez : une question s'affichera ici.")
+    BoutonSecondaire("Annuler", annuler, Modifier.widthIn(max = 480.dp).heightIn(min = 64.dp), 20)
 }
 
 private fun resteSecondes(limite: Long) = ((limite - SystemClock.elapsedRealtime()) / 1000).coerceAtLeast(0)
@@ -172,21 +202,28 @@ fun decompte(reste: Long): String =
 
 @Composable
 private fun Demande(reperes: Reperes, commandes: Commandes) {
-    Phrase("Quelqu'un veut prendre la main sur ce téléphone.", 24, FontWeight.Bold)
-    Alerte("AVANT D'ACCEPTER") {
-        Text("Assurez-vous que c'est bien votre aidant au téléphone.", fontSize = 19.sp, fontWeight = FontWeight.Bold)
-        Text("Reconnaissez sa voix. S'il le faut, posez-lui une question dont lui seul connaît la réponse.", fontSize = 18.sp)
-        Text("Il verra tout ce qui s'affiche, y compris vos messages. Au moindre doute, appuyez sur Refuser et raccrochez.", fontSize = 18.sp)
+    var reste by remember { mutableIntStateOf(LECTURE_S) }
+    LaunchedEffect(Unit) {
+        while (reste > 0) {
+            delay(1000)
+            reste--
+        }
     }
-    GrandBouton("Refuser", commandes.refuser, ROUGE)
-    BoutonSecondaire("Accepter", commandes.accepter, Modifier.widthIn(max = 480.dp).heightIn(min = 64.dp), 20)
-    Phrase("Après « Accepter », le téléphone pose une dernière question. Appuyez sur le bouton de droite :", 17)
+    Phrase("Est-ce bien votre aidant au téléphone ?", 26, FontWeight.Bold)
+    Alerte("Vous reconnaissez sa voix ?") {
+        Text("Votre aidant va voir tout votre écran, y compris vos messages, et pouvoir s'en servir.", fontSize = 18.sp)
+        Text("Un inconnu vous a appelé ?", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFB4AB))
+        Text("Banque, Microsoft, police : c'est une arnaque. Refusez et raccrochez.", fontSize = 18.sp)
+    }
+    GrandBouton("Non, refuser", commandes.refuser, ROUGE)
+    BoutonSecondaire(boutonAccepter(reste), commandes.accepter, Modifier.widthIn(max = 480.dp).heightIn(min = 64.dp), 20, libre = reste == 0)
+    Phrase("Après « Oui », le téléphone pose une dernière question. Appuyez sur le bouton de droite :", 18)
     Question(reperes.questionPartage, "Annuler", reperes.boutonPartage)
 }
 
 @Composable
-internal fun BoutonSecondaire(texte: String, action: () -> Unit, modifier: Modifier = Modifier, taille: Int = 17) = OutlinedButton(
-    action, modifier.fillMaxWidth().heightIn(min = 52.dp),
+internal fun BoutonSecondaire(texte: String, action: () -> Unit, modifier: Modifier = Modifier, taille: Int = 18, libre: Boolean = true) = OutlinedButton(
+    action, modifier.fillMaxWidth().heightIn(min = 52.dp), libre,
     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
 ) { Text(texte, fontSize = taille.sp) }

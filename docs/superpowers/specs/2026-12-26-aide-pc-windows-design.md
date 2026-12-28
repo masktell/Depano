@@ -57,16 +57,18 @@ L'aide au téléphone Android des parents fera l'objet d'une conception séparé
 ```
 ┌─ Dépano ─────────────────────────┐   ┌─ Dépano ─────────────────────────┐
 │                                  │   │                                  │
-│   Dictez ce code au téléphone    │   │   Quelqu'un veut prendre la      │
-│                                  │   │   main sur cet ordinateur.       │
+│   Dictez ces chiffres à votre    │   │   Est-ce bien votre aidant       │
+│   aidant                         │   │   au téléphone ?                 │
 │          482  915                │   │                                  │
-│                                  │   │   Acceptez seulement si vous     │
-│   Encore valable 4 min 12        │   │   êtes au téléphone avec votre   │
-│                                  │   │   aidant habituel.               │
+│                                  │   │   Un inconnu vous a appelé ?     │
+│   Encore valable 4 min 12        │   │   C'est une arnaque. Refusez     │
+│                                  │   │   et raccrochez.                 │
 │        [ Nouveau code ]          │   │                                  │
-│                                  │   │   [ Refuser ]    [ Accepter ]    │
+│                                  │   │ [ Non, refuser ] [ Oui, accepter]│
 └──────────────────────────────────┘   └──────────────────────────────────┘
 ```
+
+Les trois étapes, Appeler, Dicter et Accepter, restent affichées en haut. « Oui, accepter » reste bloqué 5 secondes, le temps de lire.
 
 Pendant la séance, un bandeau reste au premier plan en haut de l'écran :
 
@@ -91,10 +93,12 @@ Textes et boutons sont de grande taille. Les messages d'erreur disent quoi faire
 │                      │   │                                          │
 │  Mot de passe        │   │                                          │
 │  [ ••••••••••• ]     │   ├──────────────────────────────────────────┤
-│                      │   │ Clavier  Touches  Écran 1/2   Plus  STOP │
+│                      │   │ Clavier Touches Écran 1/2  Plus  Arrêter │
 │  [ Se connecter ]    │   └──────────────────────────────────────────┘
 └──────────────────────┘
 ```
+
+Les boutons portent une icône et un mot. Ils sont posés sur la salle, qui s'étend derrière eux ; l'image du PC peut monter au-dessus.
 
 | Geste | Effet |
 |---|---|

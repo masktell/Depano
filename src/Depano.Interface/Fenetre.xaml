@@ -24,33 +24,95 @@
     </Border>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel>
+    <Grid Margin="36,24,36,0" Visibility="{Binding VoirEtapes, Converter={StaticResource Visible}}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="4,0">
+                <Border Height="8" CornerRadius="4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource Trait}"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding VoirDemande}" Value="True"><Setter Property="Background" Value="{StaticResource Trait}"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+                <TextBlock Text="1. Appeler" Margin="0,6,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource NomEtape}">
+                            <Setter Property="FontWeight" Value="Normal"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding VoirDemande}" Value="True"><Setter Property="FontWeight" Value="Normal"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="4,0">
+                <Border Height="8" CornerRadius="4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource Principal}"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding VoirDemande}" Value="True"><Setter Property="Background" Value="{StaticResource Trait}"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+                <TextBlock Text="2. Dicter" Margin="0,6,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource NomEtape}">
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding VoirDemande}" Value="True"><Setter Property="FontWeight" Value="Normal"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Margin="4,0">
+                <Border Height="8" CornerRadius="4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource EtapeAVenir}"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding VoirDemande}" Value="True"><Setter Property="Background" Value="{StaticResource Principal}"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+                <TextBlock Text="3. Accepter" Margin="0,6,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource NomEtape}">
+                            <Setter Property="FontWeight" Value="Normal"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding VoirDemande}" Value="True"><Setter Property="FontWeight" Value="Bold"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+    </Grid>
     <Grid MinHeight="340">
         <StackPanel Margin="40,36" VerticalAlignment="Center" Visibility="{Binding VoirCode, Converter={StaticResource Visible}}">
-            <TextBlock Style="{StaticResource Phrase}" Text="Dictez ce code au téléphone"/>
+            <TextBlock Style="{StaticResource Phrase}" FontSize="30" FontWeight="SemiBold" Text="Dictez ces chiffres à votre aidant"/>
             <Border Background="{StaticResource Panneau}" BorderBrush="{StaticResource Trait}" BorderThickness="2" CornerRadius="12" Margin="0,20,0,16">
                 <TextBlock Style="{StaticResource Phrase}" Text="{Binding Code}" AutomationProperties.Name="{Binding CodeEpele}"
                            FontSize="84" FontWeight="Bold" Margin="0,4,0,10" Foreground="{StaticResource Principal}"/>
             </Border>
-            <TextBlock Style="{StaticResource Phrase}" Text="{Binding Decompte}" FontSize="22" Margin="0,0,0,28"
+            <TextBlock Style="{StaticResource Phrase}" Text="{Binding Decompte}" FontSize="22"
                        AutomationProperties.LiveSetting="Off"/>
+            <TextBlock Style="{StaticResource Phrase}" FontSize="20" Margin="0,8,0,24" Text="Pas encore au téléphone ? Appelez d'abord votre aidant."/>
             <Button Style="{StaticResource Neutre}" HorizontalAlignment="Center" Click="NouveauCode">Nouveau code</Button>
             <TextBlock Style="{StaticResource Avertissement}"/>
         </StackPanel>
 
         <StackPanel Margin="40,36" VerticalAlignment="Center" Visibility="{Binding VoirDemande, Converter={StaticResource Visible}}">
             <TextBlock Style="{StaticResource Phrase}" FontSize="30" FontWeight="SemiBold"
-                       Text="Quelqu'un veut prendre la main sur cet ordinateur."/>
+                       Text="Est-ce bien votre aidant au téléphone ?"/>
             <Border Style="{StaticResource CadreAlerte}" Margin="0,22,0,28">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource TitreAlerte}" Text="AVANT D'ACCEPTER"/>
-                    <TextBlock Style="{StaticResource TexteCadre}" FontSize="22" LineHeight="33"><Run Text="Assurez-vous que c'est "/><Run Style="{StaticResource Fort}" Text="bien votre aidant"/><Run Text=" au téléphone."/></TextBlock>
-                    <TextBlock Style="{StaticResource TexteCadre}"><Run Text="Reconnaissez sa voix. S'il le faut, posez-lui "/><Run Style="{StaticResource Fort}" Text="une question dont lui seul connaît la réponse"/><Run Text="."/></TextBlock>
-                    <TextBlock Style="{StaticResource TexteCadre}"><Run Text="Au moindre doute, appuyez sur "/><Run Style="{StaticResource Fort}" Text="Refuser et raccrochez"/><Run Text="."/></TextBlock>
+                    <TextBlock Style="{StaticResource QuestionCadre}" Text="Vous reconnaissez sa voix ?"/>
+                    <TextBlock Style="{StaticResource TexteCadre}" FontSize="21" Text="Votre aidant va voir tout votre écran et pouvoir s'en servir."/>
+                    <TextBlock Style="{StaticResource QuestionCadre}" Margin="0,18,0,0" Text="Un inconnu vous a appelé ?"/>
+                    <TextBlock Style="{StaticResource TexteCadre}" FontSize="21" Text="Banque, Microsoft, police : c'est une arnaque. Refusez et raccrochez."/>
                 </StackPanel>
             </Border>
             <Grid>
-                <Button x:Name="BoutonRefuser" Style="{StaticResource Neutre}" HorizontalAlignment="Left" MinWidth="230" Click="Refuser">Refuser</Button>
-                <Button Style="{StaticResource Grand}" HorizontalAlignment="Right" MinWidth="230" Click="Accepter">Accepter</Button>
+                <Button x:Name="BoutonRefuser" Style="{StaticResource Rouge}" HorizontalAlignment="Left" MinWidth="250" Click="Refuser">Non, refuser</Button>
+                <Button Style="{StaticResource Neutre}" HorizontalAlignment="Right" MinWidth="250" Click="Accepter" IsEnabled="{Binding PeutAccepter}" Content="{Binding BoutonAccepter}"/>
             </Grid>
         </StackPanel>
 

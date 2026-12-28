@@ -96,4 +96,21 @@ class VueTest {
         vue.glisser(-100_000f, -100_000f)
         assertEquals(1065f, vue.gauche + 1920 * vue.echelle, 0.1f)
     }
+
+    @Test
+    fun la_barre_de_boutons_ne_cache_pas_le_bas_de_l_image() {
+        val vue = Vue(1000f, 600f, 1000, 600)
+        vue.reserver(100f)
+        assertEquals(0f, vue.haut)
+        vue.glisser(0f, -500f)
+        assertEquals(-100f, vue.haut)
+        vue.zoomer(2f, 0f, 0f)
+        vue.glisser(0f, -5000f)
+        assertEquals(600f - 1200f - 100f, vue.haut)
+        // Une image qui laisse assez de place reste centrée.
+        val droite = Vue(1000f, 2000f, 1000, 600)
+        droite.reserver(100f)
+        droite.glisser(0f, -500f)
+        assertEquals(700f, droite.haut)
+    }
 }

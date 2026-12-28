@@ -28,6 +28,20 @@ val Etat.enSeance get() = this == Etat.EnCours || this == Etat.Reconnexion
 /** Rien n'est en cours : l'accès à l'écran ne sert pas. */
 val Etat.auRepos get() = this == Etat.Accueil || this is Etat.Fin
 
+/** Étapes d'une demande d'aide, toujours visibles en haut. */
+val ETAPES = listOf("1. Appeler", "2. Dicter", "3. Accepter")
+
+/** Rang dans [ETAPES]. Null quand il n'y a plus d'étape à suivre. */
+val Etat.avancement get() = when (this) {
+    Etat.Accueil -> 0
+    Etat.Preparation, is Etat.Code -> 1
+    Etat.Demande -> 2
+    else -> null
+}
+
+/** Le bouton reste bloqué [reste] secondes, le temps de lire l'avertissement. */
+fun boutonAccepter(reste: Int) = if (reste > 0) "Oui, accepter ($reste)" else "Oui, accepter"
+
 /** L'aide est vraiment finie. Sinon, le proche et l'aidant vont sans doute recommencer. */
 val MotifArret.termineLAide get() = this == MotifArret.ARRETEE_ICI || this == MotifArret.ARRETEE_PAR_L_AIDANT || this == MotifArret.REFUSEE
 

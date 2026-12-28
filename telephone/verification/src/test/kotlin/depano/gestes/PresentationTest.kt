@@ -75,4 +75,11 @@ class PresentationTest {
         assertEquals(0f, Presentation.veille(Presentation.CONTACT))
         assertEquals(1f, Presentation.veille(Presentation.FIN))
     }
+
+    @Test
+    fun le_smartphone_tenu_en_main_reste_au_dessus_de_la_barre() {
+        val s = salle(1080f, 2177f)
+        s.vue.reserver(187f)
+        assertEquals(Presentation(salle(1080f, 1990f), 1f).ecran, Presentation(s, 1f).ecran)
+    }
 }

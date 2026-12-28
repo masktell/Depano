@@ -1,5 +1,6 @@
 package depano.application
 
+import androidx.compose.ui.unit.Dp
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
@@ -165,6 +166,7 @@ internal fun SalleEnAttente(
     choisir: (telephone: Boolean) -> Unit = {},
     appareil: Appareil? = null,
     telephone: (@Composable ColumnScope.() -> Unit)? = null,
+    boutons: Dp = 0.dp,
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val densite = LocalDensity.current
@@ -181,6 +183,11 @@ internal fun SalleEnAttente(
     val vue = remember { Vue(100f, 100f, 1920, 1080, with(densite) { BORDURE.toPx() }).also { if (arrivee && !enMain) it.rapprocher(RECUL) } }
     val salle = remember { Salle(vue) }
     val rotation = remember { Rotation(salle, portee) { mouvement++ } }
+    LaunchedEffect(boutons) {
+        vue.reserver(with(densite) { boutons.toPx() })
+        if (enMain) salle.presenter(1f)
+        mouvement++
+    }
     LaunchedEffect(Unit) {
         if (!arrivee || enMain) return@LaunchedEffect
         withTimeoutOrNull(CHARGEMENT_MAXIMUM_MS) { chargee.await() }

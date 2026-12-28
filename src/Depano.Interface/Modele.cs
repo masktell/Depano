@@ -11,6 +11,10 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
     private ModeleMotDePasse? _motDePasse;
     private MiseAJour? _miseAJour;
     private long _recuA;
+    private long _demandeA;
+
+    /// <summary>Le temps de lire l'avertissement, en secondes.</summary>
+    private const int Lecture = 5;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -20,6 +24,7 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
     public bool VoirCode => _motDePasse is null && _etat?.Etape == Etape.Code;
     public bool VoirDemande => _motDePasse is null && _etat?.Etape == Etape.Demande;
     public bool VoirMessage => _motDePasse is null && !VoirCode && !VoirDemande;
+    public bool VoirEtapes => VoirCode || VoirDemande;
     public bool EnSeance => _etat?.Etape is Etape.EnCours or Etape.Reconnexion;
 
     public string Code => _etat?.Code is { Length: 6 } c ? $"{c[..3]} {c[3..]}" : "";
@@ -35,6 +40,10 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
             return reste >= 60 ? $"Encore valable {reste / 60} min {reste % 60:00}" : $"Encore valable {reste} s";
         }
     }
+
+    private int ResteLecture => Math.Max(0, Lecture - (int)horloge.GetElapsedTime(_demandeA).TotalSeconds);
+    public bool PeutAccepter => ResteLecture == 0;
+    public string BoutonAccepter => ResteLecture is > 0 and var reste ? $"Oui, accepter ({reste})" : "Oui, accepter";
 
     public string Bandeau => _etat?.Etape == Etape.Reconnexion ? "Reconnexion…" : "Aide en cours";
 
@@ -125,6 +134,7 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
 
     public void Recevoir(EtatInterface etat)
     {
+        if (etat.Etape == Etape.Demande && (_etat?.Etape != Etape.Demande || _etat.Demande != etat.Demande)) _demandeA = horloge.GetTimestamp();
         (_etat, _recuA) = (etat, horloge.GetTimestamp());
         ToutChange();
     }
@@ -133,13 +143,16 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
     public void Battre()
     {
         if (VoirCode) Change(nameof(Decompte));
+        if (!VoirDemande) return;
+        Change(nameof(PeutAccepter));
+        Change(nameof(BoutonAccepter));
     }
 
     public void DemanderCode() => Demande?.Invoke(new DemanderCode());
 
     public void Accepter()
     {
-        if (_etat is { Etape: Etape.Demande, Demande: { } numero }) Demande?.Invoke(new Accepter(numero));
+        if (PeutAccepter && _etat is { Etape: Etape.Demande, Demande: { } numero }) Demande?.Invoke(new Accepter(numero));
     }
 
     public void Refuser()
@@ -156,6 +169,7 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
             nameof(Code), nameof(CodeEpele), nameof(Decompte), nameof(Texte), nameof(Bouton), nameof(Bandeau),
             nameof(VoirCode), nameof(VoirDemande), nameof(VoirMessage), nameof(EnSeance), nameof(Avertissement), nameof(MotDePasse),
             nameof(PeutChangerMotDePasse), nameof(VoirMiseAJour),
+            nameof(VoirEtapes), nameof(PeutAccepter), nameof(BoutonAccepter),
         }) Change(nom);
     }
 

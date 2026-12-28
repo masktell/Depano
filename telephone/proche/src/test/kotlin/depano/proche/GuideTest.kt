@@ -10,6 +10,7 @@ class GuideTest {
         assertEquals("Applications installées" to "Désactivé", samsung.liste to samsung.interrupteur)
         assertEquals("Applications téléchargées" to "Utiliser Dépano C", autre.liste to autre.interrupteur)
         assertEquals(listOf(true, false), listOf(samsung.bloqueur, autre.bloqueur))
+        assertEquals(listOf(true, false), listOf(samsung.listeAOuvrir, autre.listeAOuvrir))
     }
 
     @Test
@@ -59,4 +60,14 @@ class GuideTest {
 
     @Test
     fun termine_des_que_l_aide_est_activee() = listOf(EtapeGuide.ACTIVER, EtapeGuide.BILAN, EtapeGuide.DEBLOQUER, EtapeGuide.RECOMMENCER).forEach { assertEquals(EtapeGuide.TERMINE, it.auRetour(active = true)) }
+
+    @Test
+    fun avancement_du_guide() {
+        val (recent, ancien) = reperes("samsung", 34) to reperes("Google", 36)
+        assertEquals(listOf("Débloquer", "Installer", "Protéger") to 1, EtapeGuide.INSTALLER.avancement(recent))
+        assertEquals(listOf("Installer", "Protéger") to 0, EtapeGuide.INSTALLER.avancement(ancien))
+        assertEquals(ETAPES to 1, EtapeGuide.ACTIVER.avancement(recent))
+        for (e in listOf(EtapeGuide.A_JOUR, EtapeGuide.REMETTRE_SOURCES, EtapeGuide.REMETTRE_BLOCAGE)) assertEquals("Protéger", e.avancement(recent)!!.let { (noms, i) -> noms[i] })
+        assertEquals(null, EtapeGuide.REMIS.avancement(recent))
+    }
 }
