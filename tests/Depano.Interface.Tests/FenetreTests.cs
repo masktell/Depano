@@ -133,7 +133,7 @@ public class FenetreTests
     {
         var modele = new Modele(TimeProvider.System);
         var f = Montrer(new Fenetre(modele));
-        modele.MotDePasse = new ModeleMotDePasse(changement, "https://depano.test", (_, _, _) => ResultatMotDePasse.Enregistre);
+        modele.MotDePasse = new ModeleMotDePasse(changement, "https://depano.test", (_, _) => ResultatMotDePasse.Enregistre);
         Laisser();
         var textes = Textes(f);
         Assert.Contains("ATTENTION AUX ARNAQUES", textes);
@@ -145,7 +145,7 @@ public class FenetreTests
         Assert.Contains("J'ai vérifié que l'aidant est bien à côté de moi, ou que c'est bien lui au téléphone.", textes);
         Assert.Superset(new HashSet<string> { "le contrôle total", "plusieurs questions dont lui seul connaît les réponses" }, Forts(f));
         Assert.Equal("https://depano.test", Trouver<TextBox>(f).Single().Text);
-        Assert.Equal(changement ? 3 : 2, Trouver<PasswordBox>(f).Count());
+        Assert.Equal(2, Trouver<PasswordBox>(f).Count());
         Assert.All(Trouver<PasswordBox>(f), c => Assert.NotEqual("", AutomationProperties.GetName(c)));
         foreach (var champ in Trouver<ChampSecret>(f).ToArray())
         {

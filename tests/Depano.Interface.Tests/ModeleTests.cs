@@ -62,7 +62,7 @@ public class ModeleTests
     {
         Recevoir(Etape.Code, "482915", 300);
         Assert.True(_modele.PeutChangerMotDePasse);
-        _modele.MotDePasse = new ModeleMotDePasse(changement: true, "", (_, _, _) => ResultatMotDePasse.Enregistre);
+        _modele.MotDePasse = new ModeleMotDePasse(changement: true, "", (_, _) => ResultatMotDePasse.Enregistre);
         Assert.Equal([new Arreter()], _demandes); // un code affiché ne doit plus servir
         Recevoir(Etape.Fin, motif: MotifArret.ArreteeSurLePc);
         Assert.False(_modele.VoirCode || _modele.VoirDemande || _modele.VoirMessage);

@@ -6,10 +6,10 @@ using Depano.Seance;
 namespace Depano.Interface;
 
 /// <summary>
-/// Réglages de l'aidant : adresse de son serveur et mot de passe. <paramref name="enregistrer"/> reçoit l'adresse,
-/// l'ancien mot de passe et le nouveau, null s'il ne change pas.
+/// Réglages de l'aidant : adresse de son serveur et mot de passe. <paramref name="enregistrer"/> reçoit l'adresse
+/// et le nouveau mot de passe, null s'il ne change pas.
 /// </summary>
-public sealed class ModeleMotDePasse(bool changement, string serveur, Func<Uri, string?, string?, ResultatMotDePasse> enregistrer) : INotifyPropertyChanged
+public sealed class ModeleMotDePasse(bool changement, string serveur, Func<Uri, string?, ResultatMotDePasse> enregistrer) : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -23,7 +23,7 @@ public sealed class ModeleMotDePasse(bool changement, string serveur, Func<Uri, 
     public string? Erreur { get; private set; }
     public bool Libre { get; private set; } = true;
 
-    public async Task Enregistrer(string saisieServeur, string ancien, string nouveau, string confirmation, bool verifie)
+    public async Task Enregistrer(string saisieServeur, string nouveau, string confirmation, bool verifie)
     {
         if (!Libre) return;
         var adresse = Reglages.LireAdresse(saisieServeur);
@@ -37,10 +37,9 @@ public sealed class ModeleMotDePasse(bool changement, string serveur, Func<Uri, 
         if (erreur is null)
         {
             Afficher(null, libre: false);
-            erreur = await Task.Run(() => enregistrer(adresse!, changement ? ancien : null, garder ? null : nouveau)) switch
+            erreur = await Task.Run(() => enregistrer(adresse!, garder ? null : nouveau)) switch
             {
                 ResultatMotDePasse.Enregistre => null,
-                ResultatMotDePasse.AncienErrone => "Le mot de passe actuel n'est pas le bon.",
                 _ => "Windows a refusé l'enregistrement. Réessayez.",
             };
         }

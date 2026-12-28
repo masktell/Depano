@@ -1,10 +1,9 @@
-using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Depano.Seance;
 
 namespace Depano.Conduite;
 
-public enum ResultatMotDePasse { Enregistre, AncienErrone, EcritureImpossible }
+public enum ResultatMotDePasse { Enregistre, EcritureImpossible }
 
 /// <summary>
 /// Adresse du serveur et empreinte du mot de passe d'aidant, dans le dossier de l'utilisateur. Le mot de
@@ -36,15 +35,11 @@ public sealed class Coffre(string fichier)
     }
 
     /// <summary>
-    /// Des réglages déjà enregistrés ne se changent qu'avec l'ancien mot de passe, gardé si <paramref name="nouveau"/>
-    /// est null. Dure environ une seconde.
+    /// Le mot de passe déjà enregistré est gardé si <paramref name="nouveau"/> est null. Dure environ une seconde.
     /// </summary>
-    public ResultatMotDePasse Definir(Uri serveur, string? ancien, string? nouveau)
+    public ResultatMotDePasse Definir(Uri serveur, string? nouveau)
     {
         var actuel = Lire()?.MotDePasse;
-        if (actuel is not null
-            && (ancien is null || !CryptographicOperations.FixedTimeEquals(MotDePasseAidant.Deriver(ancien, actuel.Sel), actuel.Cle)))
-            return ResultatMotDePasse.AncienErrone;
         var cree = nouveau is null && actuel is not null ? actuel : MotDePasseAidant.Creer(nouveau ?? "");
         try
         {

@@ -53,7 +53,7 @@ Dépano pour Windows est un seul fichier, `Depano.exe`, sans installation. Le pa
 - L'application du PC s'appelle « Dépano C », celle du téléphone « Dépano S ». `Depano-C.exe` est le même pour tous : il ne contient ni adresse de serveur, ni mot de passe.
 - Chaque aidant a son propre serveur, sur son compte Cloudflare gratuit. Son adresse complète (`https://…`, avec un port ou un dossier s'il le faut) se saisit une fois dans chaque application ; un autre hébergeur convient aussi, si le programme du serveur de Dépano y fonctionne. Elle suffit pour demander un code : le serveur limite chaque adresse IP à 10 demandes par minute, et le mot de passe reste nécessaire pour aider quelqu'un.
 - À la première ouverture, Dépano C demande l'adresse du serveur et le mot de passe de l'aidant : 10 caractères au moins, saisi deux fois. Aucun code n'est disponible avant.
-- « Réglages de l'aidant », dans la fenêtre, permet de changer l'un ou l'autre hors d'une séance, avec le mot de passe actuel.
+- « Réglages de l'aidant », dans la fenêtre, permet de changer l'un ou l'autre hors d'une séance. L'alerte et la case à cocher y protègent des arnaques ; le mot de passe actuel n'est pas demandé.
 - Une alerte rouge rappelle à chaque fois les arnaques, l'essentiel en gras et surligné : l'aidant remplit la page lui-même sur place, ou répond d'abord au téléphone à plusieurs questions dont lui seul connaît les réponses. Une case à cocher confirme la vérification.
 - Une alerte semblable donne la consigne avant d'accepter une prise en main : s'assurer que c'est bien l'aidant au téléphone.
 - L'adresse et une empreinte du mot de passe sont gardées dans `%LOCALAPPDATA%\Depano\aidant.json`, propre à l'utilisateur Windows. Supprimer ce fichier ramène à la première ouverture.
@@ -108,7 +108,7 @@ Dépano pour Windows est un seul fichier, `Depano.exe`, sans installation. Le pa
 | Essai | Attendu |
 |---|---|
 | Première ouverture | Alerte, adresse du serveur et mot de passe, puis code |
-| Changement du mot de passe | Refusé sans l'ancien ; ensuite, seul le nouveau fonctionne |
+| Changement du mot de passe | Alerte affichée et case à cocher obligatoire ; ensuite, seul le nouveau fonctionne |
 | Ouverture sur un compte ordinaire | Aucune question administrateur |
 | « Passer en administrateur », puis « Oui » | Image revenue en moins de 5 secondes, sans nouveau code |
 | Le même, puis « Non » | La séance continue |

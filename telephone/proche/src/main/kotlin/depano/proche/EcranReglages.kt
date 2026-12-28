@@ -44,7 +44,7 @@ fun EcranReglages(reglages: Reglages, termine: () -> Unit) {
     var serveur by rememberSaveable { mutableStateOf(reglages.serveur.orEmpty()) }
     var verifie by rememberSaveable { mutableStateOf(false) }
     // Les mots de passe ne sont pas enregistrés avec l'état de l'écran.
-    val (ancien, nouveau, confirmation) = remember { List(3) { TextFieldState() } }
+    val (nouveau, confirmation) = remember { List(2) { TextFieldState() } }
     var erreur by remember { mutableStateOf<String?>(null) }
     var libre by remember { mutableStateOf(true) }
     val portee = rememberCoroutineScope()
@@ -55,17 +55,10 @@ fun EcranReglages(reglages: Reglages, termine: () -> Unit) {
         if (erreur != null) return
         libre = false
         portee.launch {
-            val (accepte, garde) = withContext(Dispatchers.Default) {
-                val accepte = !changement || reglages.motDePasse?.correspond(ancien.text.toString()) == true
-                accepte to if (accepte && choisi.isNotEmpty()) MotDePasseAidant.creer(choisi) else null
-            }
+            val cree = if (choisi.isEmpty()) null else withContext(Dispatchers.Default) { MotDePasseAidant.creer(choisi) }
+            reglages.enregistrer(lireAdresse(serveur)!!, cree)
             libre = true
-            if (accepte) {
-                reglages.enregistrer(lireAdresse(serveur)!!, garde)
-                termine()
-            } else {
-                erreur = "Le mot de passe actuel n'est pas le bon."
-            }
+            termine()
         }
     }
 
@@ -84,7 +77,6 @@ fun EcranReglages(reglages: Reglages, termine: () -> Unit) {
             placeholder = { Text("https://depano.exemple.fr") }, singleLine = true,
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         )
-        if (changement) ChampSecret(ancien, "Mot de passe actuel", largeur, ImeAction.Next)
         ChampSecret(nouveau, if (changement) "Nouveau mot de passe" else "Mot de passe à choisir", largeur, ImeAction.Next)
         ChampSecret(confirmation, "Le même, une seconde fois", largeur, ImeAction.Done)
         Text(if (changement) "Laissez vide pour ne pas changer le mot de passe." else "10 caractères au moins.", largeur, fontSize = 15.sp)

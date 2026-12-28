@@ -34,7 +34,7 @@ class Reglages(contexte: Context) {
 
 const val LONGUEUR_MINIMUM = 10
 
-/** Renvoie ce qui empêche d'enregistrer, ou null. Le mot de passe actuel est vérifié à part. */
+/** Renvoie ce qui empêche d'enregistrer, ou null. */
 fun erreurReglages(changement: Boolean, serveur: String, nouveau: String, confirmation: String, verifie: Boolean): String? = when {
     !verifie -> "Vérifiez d'abord qui est l'aidant, puis cochez la case."
     lireAdresse(serveur) == null -> "Il faut l'adresse complète du serveur. Exemple : https://depano.exemple.fr"

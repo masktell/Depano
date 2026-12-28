@@ -14,7 +14,6 @@ public partial class EcranMotDePasse : UserControl
     private void Vider()
     {
         Serveur.Text = (DataContext as ModeleMotDePasse)?.Serveur ?? "";
-        Ancien.Vider();
         Nouveau.Vider();
         Confirmation.Vider();
         Verifie.IsChecked = false;
@@ -25,6 +24,6 @@ public partial class EcranMotDePasse : UserControl
     private async void Enregistrer(object sender, RoutedEventArgs e)
     {
         if (DataContext is ModeleMotDePasse modele)
-            await modele.Enregistrer(Serveur.Text, Ancien.Secret, Nouveau.Secret, Confirmation.Secret, Verifie.IsChecked == true);
+            await modele.Enregistrer(Serveur.Text, Nouveau.Secret, Confirmation.Secret, Verifie.IsChecked == true);
     }
 }

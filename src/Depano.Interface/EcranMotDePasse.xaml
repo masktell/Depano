@@ -54,10 +54,6 @@
         </Border>
         <TextBlock Style="{StaticResource Nom}" Text="Adresse du serveur de signalisation (https://…)"/>
         <TextBox x:Name="Serveur" Style="{StaticResource Champ}" AutomationProperties.Name="Adresse du serveur de signalisation"/>
-        <StackPanel Visibility="{Binding Changement, Converter={StaticResource Visible}}">
-            <TextBlock Style="{StaticResource Nom}" Text="Mot de passe actuel"/>
-            <l:ChampSecret x:Name="Ancien" Nom="Mot de passe actuel"/>
-        </StackPanel>
         <TextBlock Style="{StaticResource Nom}" Text="{Binding NomNouveau}"/>
         <Grid>
             <Grid.ColumnDefinitions>

@@ -63,7 +63,7 @@ public sealed class CoffreTests : IDisposable
     public void Premiere_utilisation()
     {
         Assert.Null(Coffre.Lire());
-        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(Serveur, null, "correct cheval pile"));
+        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(Serveur, "correct cheval pile"));
         Assert.True(Ouvre(Coffre.Lire(), "correct cheval pile"));
         Assert.Equal(Serveur, Coffre.Lire()!.Serveur);
         var fichier = Assert.Single(Directory.GetFiles(_dossier, "*", SearchOption.AllDirectories));
@@ -71,13 +71,11 @@ public sealed class CoffreTests : IDisposable
     }
 
     [Fact]
-    public void Changement_avec_l_ancien_seulement()
+    public void Changement_du_mot_de_passe()
     {
-        Coffre.Definir(Serveur, null, "correct cheval pile");
-        Assert.Equal(ResultatMotDePasse.AncienErrone, Coffre.Definir(Serveur, null, "faux depanneur"));
-        Assert.Equal(ResultatMotDePasse.AncienErrone, Coffre.Definir(Serveur, "je ne sais pas", "faux depanneur"));
-        Assert.True(Ouvre(Coffre.Lire(), "correct cheval pile"));
-        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(Serveur, "correct cheval pile", "agrafe batterie"));
+        Coffre.Definir(Serveur, "correct cheval pile");
+        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(Serveur, "agrafe batterie"));
+        Assert.False(Ouvre(Coffre.Lire(), "correct cheval pile"));
         Assert.True(Ouvre(Coffre.Lire(), "agrafe batterie"));
     }
 
@@ -85,10 +83,8 @@ public sealed class CoffreTests : IDisposable
     public void Nouvelle_adresse_seule()
     {
         var autre = new Uri("wss://autre.test");
-        Coffre.Definir(Serveur, null, "correct cheval pile");
-        Assert.Equal(ResultatMotDePasse.AncienErrone, Coffre.Definir(autre, "je ne sais pas", null));
-        Assert.Equal(Serveur, Coffre.Lire()!.Serveur);
-        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(autre, "correct cheval pile", null));
+        Coffre.Definir(Serveur, "correct cheval pile");
+        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(autre, null));
         Assert.Equal(autre, Coffre.Lire()!.Serveur);
         Assert.True(Ouvre(Coffre.Lire(), "correct cheval pile"));
     }
@@ -102,13 +98,13 @@ public sealed class CoffreTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_dossier, "Depano"));
         File.WriteAllText(Path.Combine(_dossier, "Depano", "aidant.json"), contenu);
         Assert.Null(Coffre.Lire());
-        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(Serveur, null, "correct cheval pile"));
+        Assert.Equal(ResultatMotDePasse.Enregistre, Coffre.Definir(Serveur, "correct cheval pile"));
     }
 
     [Fact]
     public void Ecriture_impossible()
     {
         Directory.CreateDirectory(Path.Combine(_dossier, "Depano", "aidant.json"));
-        Assert.Equal(ResultatMotDePasse.EcritureImpossible, Coffre.Definir(Serveur, null, "correct cheval pile"));
+        Assert.Equal(ResultatMotDePasse.EcritureImpossible, Coffre.Definir(Serveur, "correct cheval pile"));
     }
 }
