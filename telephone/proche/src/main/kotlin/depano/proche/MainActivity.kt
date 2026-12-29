@@ -35,6 +35,11 @@ class MainActivity : ComponentActivity() {
         reponse.data?.takeIf { reponse.resultCode == Activity.RESULT_OK }?.let(assistance::accepter)
     }
 
+    override fun onResume() {
+        super.onResume()
+        stopService(Intent(this, ServiceVeille::class.java))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(AndroidColor.TRANSPARENT), SystemBarStyle.dark(AndroidColor.TRANSPARENT))
@@ -50,7 +55,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(reglages) { if (reglages) assistance.arreter() }
                     var guide by rememberSaveable { mutableStateOf<EtapeGuide?>(null) }
                     var parti by rememberSaveable { mutableStateOf(false) }
-                    LaunchedEffect(Unit) { if (assistance.reglages.vientDEtreMiseAJour()) guide = EtapeGuide.A_JOUR }
+                    LaunchedEffect(Unit) { if (assistance.reglages.vientDEtreMiseAJour()) guide = EtapeGuide.REMETTRE }
                     LifecycleResumeEffect(Unit) {
                         if (parti) guide = guide?.auRetour(ServiceToucher.actif.value != null)
                         parti = false
@@ -87,7 +92,8 @@ class MainActivity : ComponentActivity() {
                         ouvrir = { page ->
                             parti = true
                             ServiceToucher.revenirApres = page == PageParametres.ACCESSIBILITE
-                            startActivity(parametres(page))
+                            startForegroundService(Intent(this, ServiceVeille::class.java))
+                            ouvrirParametres(page)
                         },
                     )
                     else EcranPrincipal(
@@ -96,10 +102,10 @@ class MainActivity : ComponentActivity() {
                             code = { if (tactile == null) guide = EtapeGuide.ACTIVER else assistance.demanderCode() }, accepter = ::demanderPartage, refuser = assistance::refuser,
                             arreter = assistance::arreter, reglages = { reglages = true },
                             preparer = { guide = EtapeGuide.ACTIVER },
-                            mettreAJour = { guide = debutMiseAJour(mots) },
+                            mettreAJour = { guide = EtapeGuide.COUPER_PLAY_PROTECT },
                             remettre = {
                                 ServiceToucher.actif.value?.disableSelf()
-                                guide = EtapeGuide.REMETTRE_SOURCES
+                                guide = EtapeGuide.REMETTRE
                             },
                         ),
                     )
@@ -113,9 +119,19 @@ class MainActivity : ComponentActivity() {
         return when (page) {
             PageParametres.ACCESSIBILITE -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             PageParametres.FICHE -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, application)
+            PageParametres.APPLICATIONS -> Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
             PageParametres.SOURCES -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-            PageParametres.SECURITE -> Intent(Settings.ACTION_SECURITY_SETTINGS)
+            PageParametres.BLOQUEUR -> Intent().setClassName("com.samsung.android.rampart", "com.samsung.android.rampart.ui.PhoneMainSettingAliasActivity")
+            PageParametres.PLAY_PROTECT -> Intent("com.google.android.gms.settings.VERIFY_APPS_SETTINGS")
         }
+    }
+
+    private fun ouvrirParametres(page: PageParametres) = try {
+        startActivity(parametres(page))
+    } catch (_: ActivityNotFoundException) {
+        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+    } catch (_: SecurityException) {
+        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
     }
 
     private fun demanderPartage() {

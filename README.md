@@ -25,15 +25,18 @@ Les applications ne viennent pas du Play Store : le téléphone demande donc con
 3. Le téléphone dit qu'il ne peut pas installer d'applications inconnues. Appuyez sur **Paramètres**, puis sur l'interrupteur, puis revenez en arrière.
 4. Appuyez sur **Installer**.
 
-Sur un téléphone Samsung, si l'installation reste bloquée : ouvrez **Paramètres**, puis **Sécurité et confidentialité**, puis **Bloqueur automatique**, et désactivez-le le temps de l'installation.
+Si l'installation est bloquée, une protection du téléphone la refuse. Coupez-la le temps de l'installation, puis remettez-la :
 
-Dépano C montre ensuite, geste par geste, comment permettre à l'aidant de toucher l'écran, et peut lire ces gestes à voix haute. Elle coupe cet accès à la fin de chaque aide. Son bouton **Remettre ces protections** guide pour rétablir ce qui a été coupé pendant l'installation.
+- **« Application bloquée pour protéger votre appareil »** : ouvrez le **Play Store**, appuyez sur votre photo, puis sur **Play Protect**, puis sur la roue dentée, et désactivez l'analyse.
+- **Sur un téléphone Samsung** : ouvrez **Paramètres**, puis **Sécurité et confidentialité**, puis **Bloqueur automatique**, et désactivez-le.
+
+Pour permettre à l'aidant de toucher l'écran, les boutons de Dépano C ouvrent chaque réglage au bon endroit, selon le téléphone. Elle coupe cet accès à la fin de chaque aide. Son bouton **Réactivation des protections** mène à ce qui a été coupé pendant l'installation.
 
 ### Mettre à jour
 
 À l'ouverture, chaque programme cherche s'il existe une version plus récente. Si c'est le cas, un bandeau orange s'affiche en haut, avec un bouton **Télécharger**. Les réglages et le mot de passe sont gardés.
 
-- **Dépano C sur Android** montre chaque geste, puis aide à remettre les protections du téléphone.
+- **Dépano C sur Android** ouvre d'abord Play Protect, à couper le temps de l'installation, puis télécharge la nouvelle version. À sa première ouverture, elle propose de remettre les protections.
 - **Dépano C sur PC** : lancez le nouveau fichier à la place de l'ancien.
 
 ## Où en est le projet

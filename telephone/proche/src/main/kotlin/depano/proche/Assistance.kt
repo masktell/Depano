@@ -1,9 +1,7 @@
 package depano.proche
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import depano.aide.FinAide
@@ -162,15 +160,12 @@ class Assistance(private val contexte: Context) {
             seance = null
             ServicePartage.attendu = null
             contexte.stopService(Intent(contexte, ServicePartage::class.java))
-            veille.release()
+            veille.laisser()
         }
     }
 
     /** Un écran qui s'éteint couperait l'aide. */
-    @Suppress("DEPRECATION")
-    @SuppressLint("WakelockTimeout")
-    private fun garderAllume(): PowerManager.WakeLock = contexte.getSystemService(PowerManager::class.java)
-        .newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "depano:aide").apply { acquire() }
+    private fun garderAllume() = EcranAllume(contexte).apply { garder() }
 
     private suspend fun terminer(liaison: LiaisonPair) {
         try {

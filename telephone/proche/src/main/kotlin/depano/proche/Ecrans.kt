@@ -166,10 +166,10 @@ fun EcranPrincipal(etat: Etat, tactile: Boolean, miseAJour: MiseAJour?, protecti
             GrandBouton(bouton(etat.motif), commandes.code)
         }
     }
-    if (!tactile && (etat is Etat.Code || etat.enSeance)) Preparation(commandes.preparer)
-    if (!protectionsRemises && etat is Etat.Fin) RemiseEnEtat(commandes.remettre)
+    if (!tactile && (etat is Etat.Code || etat.enSeance)) BoutonSecondaire(Noms.CONTROLE, commandes.preparer, Modifier.widthIn(max = 480.dp))
+    if (!protectionsRemises && etat is Etat.Fin) BoutonSecondaire(Noms.PROTECTIONS, commandes.remettre, Modifier.widthIn(max = 480.dp))
     if (etat == Etat.Accueil || etat is Etat.Fin) {
-        if (!protectionsRemises && etat == Etat.Accueil) TextButton(commandes.remettre) { Text("Remettre les protections du téléphone", fontSize = 18.sp) }
+        if (!protectionsRemises && etat == Etat.Accueil) TextButton(commandes.remettre) { Text(Noms.PROTECTIONS, fontSize = 18.sp) }
         TextButton(commandes.reglages) { Text("Réglages de l'aidant", fontSize = 18.sp) }
     }
 }
@@ -217,8 +217,7 @@ private fun Demande(reperes: Reperes, commandes: Commandes) {
     }
     GrandBouton("Non, refuser", commandes.refuser, ROUGE)
     BoutonSecondaire(boutonAccepter(reste), commandes.accepter, Modifier.widthIn(max = 480.dp).heightIn(min = 64.dp), 20, libre = reste == 0)
-    Phrase("Après « Oui », le téléphone pose une dernière question. Appuyez sur le bouton de droite :", 18)
-    Question(reperes.questionPartage, "Annuler", reperes.boutonPartage)
+    Phrase("Ensuite, appuyez sur « ${reperes.boutonPartage} ».", 18)
 }
 
 @Composable
@@ -227,27 +226,3 @@ internal fun BoutonSecondaire(texte: String, action: () -> Unit, modifier: Modif
     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
 ) { Text(texte, fontSize = taille.sp) }
-
-@Composable
-private fun Preparation(preparer: () -> Unit) = Card(
-    Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-    colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface),
-) {
-    Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
-        Text("Votre aidant ne peut pas encore toucher l'écran", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text("Il manque un réglage. Dépano C vous montre chaque geste.", fontSize = 17.sp)
-        BoutonSecondaire("Faire ce réglage", preparer)
-    }
-}
-
-@Composable
-private fun RemiseEnEtat(remettre: () -> Unit) = Card(
-    Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-    colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface),
-) {
-    Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
-        Text("Protéger de nouveau le téléphone", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text("Dépano C a déjà coupé l'accès à l'écran. Il reste à remettre les protections coupées pour l'installer. C'est à faire une seule fois, et Dépano C vous montre chaque geste.", fontSize = 17.sp)
-        BoutonSecondaire("Remettre ces protections", remettre)
-    }
-}

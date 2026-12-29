@@ -7,14 +7,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Pour montrer dans le guide les mots exacts de ce téléphone. -->
+    <!-- Pour nommer le bouton de partage comme ce téléphone. -->
     <queries>
-        <package android:name="com.android.settings" />
         <package android:name="com.android.systemui" />
-        <!-- Pour lire les gestes à voix haute. -->
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
     </queries>
 
     <application
@@ -38,6 +33,10 @@
             android:name=".ServicePartage"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <service
+            android:name=".ServiceVeille"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
         <service
             android:name=".ServiceToucher"
             android:exported="false"

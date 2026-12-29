@@ -5,29 +5,27 @@ import kotlin.test.assertEquals
 
 class GuideTest {
     @Test
-    fun mots_adaptes_a_la_marque() {
-        val (samsung, autre) = reperes("Samsung", 34) to reperes("Google", 34)
-        assertEquals("Applications installées" to "Désactivé", samsung.liste to samsung.interrupteur)
-        assertEquals("Applications téléchargées" to "Utiliser Dépano C", autre.liste to autre.interrupteur)
-        assertEquals(listOf(true, false), listOf(samsung.bloqueur, autre.bloqueur))
-        assertEquals(listOf(true, false), listOf(samsung.listeAOuvrir, autre.listeAOuvrir))
-    }
+    fun bloqueur_seulement_chez_samsung() = assertEquals(listOf(true, false), listOf("Samsung", "Google").map { reperes(it, 34).bloqueur })
 
     @Test
-    fun mots_adaptes_a_la_version() {
+    fun adapte_a_la_version() {
         assertEquals(listOf(false, false, true, true), listOf(31, 32, 33, 37).map { reperes("samsung", it).blocage })
         assertEquals(listOf(false, false, true, true), listOf(31, 33, 34, 37).map { reperes("samsung", it).bloqueur })
         assertEquals(listOf("Commencer", "Commencer", "Commencer", "Partager l'écran", "Partager l'écran"), listOf(31, 34, 35, 36, 37).map { reperes("Google", it).boutonPartage })
-        assertEquals("Démarrer l'enregistrement ou la diffusion avec Dépano C ?", reperes("Google", 33).questionPartage)
-        assertEquals("Partager votre écran avec Dépano C ?", reperes("Google", 36).questionPartage)
     }
 
     @Test
-    fun les_mots_du_telephone_passent_d_abord() {
-        val textes = mapOf("media_projection_action_text" to "Démarrer", "media_projection_dialog_title" to "Diffuser avec %1\$s ?")
-        val mots = reperes("samsung", 33) { _, nom -> textes[nom] }
-        assertEquals("Diffuser avec Dépano C ?" to "Démarrer", mots.questionPartage to mots.boutonPartage)
+    fun chemin_du_deblocage_adapte_au_telephone() {
+        // Vérifié sous Android 14 et Android 17.
+        assertEquals(listOf(true, true, true, false), listOf(33, 34, 36, 37).map { reperes("samsung", it).ficheParListe })
+        assertEquals(listOf(false, false), listOf(34, 37).map { reperes("Google", it).ficheParListe })
+        assertEquals(PageParametres.APPLICATIONS, reperes("samsung", 34).pageDeblocage)
+        assertEquals(PageParametres.FICHE, reperes("samsung", 37).pageDeblocage)
     }
+
+    @Test
+    fun les_mots_du_telephone_passent_d_abord() =
+        assertEquals("Démarrer", reperes("samsung", 33) { _, nom -> mapOf("media_projection_action_text" to "Démarrer")[nom] }.boutonPartage)
 
     @Test
     fun retour_des_parametres_sans_activation() = assertEquals(EtapeGuide.BILAN, EtapeGuide.ACTIVER.auRetour(active = false))
@@ -39,23 +37,8 @@ class GuideTest {
     fun second_essai_sans_activation() = assertEquals(EtapeGuide.BILAN, EtapeGuide.RECOMMENCER.auRetour(active = false))
 
     @Test
-    fun remise_en_etat_pas_a_pas() {
-        val (recent, ancien) = reperes("samsung", 34) to reperes("samsung", 31)
-        assertEquals(EtapeGuide.REMETTRE_BLOCAGE, EtapeGuide.REMETTRE_SOURCES.apresRemise(recent))
-        assertEquals(EtapeGuide.REMIS, EtapeGuide.REMETTRE_SOURCES.apresRemise(ancien))
-        assertEquals(EtapeGuide.REMIS, EtapeGuide.REMETTRE_BLOCAGE.apresRemise(recent))
-        // Revenir des Paramètres ne fait pas sauter une page : le proche confirme lui-même.
-        assertEquals(EtapeGuide.REMETTRE_SOURCES, EtapeGuide.REMETTRE_SOURCES.auRetour(active = false))
-    }
-
-    @Test
-    fun mise_a_jour_pas_a_pas() {
-        val (recent, ancien) = reperes("samsung", 34) to reperes("samsung", 31)
-        assertEquals(EtapeGuide.COUPER_BLOCAGE, debutMiseAJour(recent))
-        assertEquals(EtapeGuide.INSTALLER, debutMiseAJour(ancien))
-        assertEquals(EtapeGuide.INSTALLER, debutMiseAJour(reperes("Google", 36)))
-        // Le proche garde la page sous les yeux en revenant, même si l'accès de l'aidant est encore ouvert.
-        for (etape in listOf(EtapeGuide.COUPER_BLOCAGE, EtapeGuide.INSTALLER, EtapeGuide.A_JOUR)) for (active in listOf(true, false)) assertEquals(etape, etape.auRetour(active))
+    fun les_pages_de_protection_restent_affichees_au_retour() {
+        for (etape in listOf(EtapeGuide.COUPER_PLAY_PROTECT, EtapeGuide.METTRE_A_JOUR, EtapeGuide.REMETTRE, EtapeGuide.REMIS)) for (active in listOf(true, false)) assertEquals(etape, etape.auRetour(active))
     }
 
     @Test
@@ -63,11 +46,7 @@ class GuideTest {
 
     @Test
     fun avancement_du_guide() {
-        val (recent, ancien) = reperes("samsung", 34) to reperes("Google", 36)
-        assertEquals(listOf("Débloquer", "Installer", "Protéger") to 1, EtapeGuide.INSTALLER.avancement(recent))
-        assertEquals(listOf("Installer", "Protéger") to 0, EtapeGuide.INSTALLER.avancement(ancien))
-        assertEquals(ETAPES to 1, EtapeGuide.ACTIVER.avancement(recent))
-        for (e in listOf(EtapeGuide.A_JOUR, EtapeGuide.REMETTRE_SOURCES, EtapeGuide.REMETTRE_BLOCAGE)) assertEquals("Protéger", e.avancement(recent)!!.let { (noms, i) -> noms[i] })
-        assertEquals(null, EtapeGuide.REMIS.avancement(recent))
+        assertEquals(1, EtapeGuide.ACTIVER.avancement)
+        for (e in listOf(EtapeGuide.COUPER_PLAY_PROTECT, EtapeGuide.METTRE_A_JOUR, EtapeGuide.REMETTRE, EtapeGuide.REMIS)) assertEquals(null, e.avancement)
     }
 }
