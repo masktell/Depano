@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { afterEach, expect, test, vi } from "vitest";
-import { demander, nouvelleIp, ouvrirAidant, ouvrirPaire, ouvrirPc, ouvrirVerifiee, revenir } from "./aide";
+import { demander, nouvelleIp, ouvrirAidant, ouvrirPaire, ouvrirPc, ouvrirSecourable, ouvrirVerifiee, revenir, secourir } from "./aide";
 
 afterEach(() => { vi.useRealTimers(); });
 
@@ -201,7 +201,7 @@ test("relais_avant_verification", async () => {
 
 test("relais_apres_verification", async () => {
   const { pc, aidant } = await ouvrirPaire();
-  const attendu = { t: "relais", iceServers: [{ urls: ["stun:stun.cloudflare.com:3478"] }] };
+  const attendu = { t: "relais", iceServers: [{ urls: ["stun:stun.cloudflare.com:3478"] }], secours: expect.stringMatching(/^[0-9a-f]{64}$/) };
   pc.envoyer({ t: "verifie" });
   expect(await pc.suivant()).toEqual(attendu);
   expect(await aidant.suivant()).toEqual(attendu);
@@ -313,4 +313,69 @@ test("fin_avant_verification_refusee", async () => {
   aidant.envoyer({ t: "fin" });
   expect(await aidant.fermeture).toBe(4005);
   expect(await pc.suivant()).toEqual({ t: "depart" });
+});
+
+test("secours_transmis_dans_les_deux_sens", async () => {
+  const { pc, aidant, code, jetons } = await ouvrirSecourable();
+  const [a, b] = [await secourir("pc", code, jetons.pc), await secourir("aidant", code, jetons.aidant)];
+  await pc.suivant();
+  await aidant.suivant();
+  a.ws.send(new Uint8Array([1, 2]));
+  b.ws.send(new Uint8Array([3]));
+  await vi.waitFor(() => expect([b.paquets, a.paquets]).toEqual([[[1, 2]], [[3]]]));
+  expect(await pc.silencieux()).toBe(true);
+  expect(await aidant.silencieux()).toBe(true);
+});
+
+test("secours_sans_jeton_valable", async () => {
+  const { code, jetons } = await ouvrirSecourable();
+  for (const jeton of ["", "undefined", "0".repeat(64), jetons.aidant]) await expect(secourir("pc", code, jeton)).rejects.toThrow("404");
+  const autre = await ouvrirPaire();
+  await expect(secourir("pc", autre.code, "undefined")).rejects.toThrow("404");
+});
+
+test("secours_jetons_gardes_sous_forme_d_empreintes", async () => {
+  const { code, jetons } = await ouvrirSecourable();
+  const stocke = await runInDurableObject(objet(code), async (_, etat) => JSON.stringify([...(await etat.storage.list())]));
+  expect(stocke).not.toContain(jetons.pc);
+  expect(stocke).not.toContain(jetons.aidant);
+});
+
+test("secours_perdu_puis_rouvert_sans_toucher_la_seance", async () => {
+  const { pc, aidant, code, jetons } = await ouvrirSecourable();
+  await pc.suivant();
+  await aidant.suivant();
+  const premiere = await secourir("pc", code, jetons.pc);
+  const aidantSecouru = await secourir("aidant", code, jetons.aidant);
+  const seconde = await secourir("pc", code, jetons.pc);
+  expect(await premiere.fermeture).toBe(4003);
+  aidantSecouru.ws.send(new Uint8Array([7]));
+  await vi.waitFor(() => expect(seconde.paquets).toEqual([[7]]));
+  seconde.ws.close(1000);
+  expect(await aidant.silencieux()).toBe(true);
+  expect(await alarme(code)).toBeGreaterThan(Date.now() + 3_600_000);
+});
+
+test("secours_message_refuse", async () => {
+  const { code, jetons } = await ouvrirSecourable();
+  const [a, b] = [await secourir("pc", code, jetons.pc), await secourir("aidant", code, jetons.aidant)];
+  a.ws.send(new Uint8Array(64 * 1024 + 1));
+  b.ws.send("texte");
+  expect(await a.fermeture).toBe(4005);
+  expect(await b.fermeture).toBe(4005);
+});
+
+test("secours_ferme_avec_la_seance", async () => {
+  const { pc, code, jetons } = await ouvrirSecourable();
+  const a = await secourir("aidant", code, jetons.aidant);
+  pc.envoyer({ t: "fin" });
+  expect(await a.fermeture).toBe(4003);
+  await expect(secourir("aidant", code, jetons.aidant)).rejects.toThrow("404");
+});
+
+test("secours_compte_a_part_dans_la_limite", async () => {
+  const ip = nouvelleIp();
+  for (let i = 0; i < 10; i++) expect((await demander("/secours/pc/000000", {}, ip)).status).toBe(404);
+  expect((await demander("/secours/pc/000000", {}, ip)).status).toBe(429);
+  expect((await demander("/pc", {}, ip)).status).toBe(101);
 });

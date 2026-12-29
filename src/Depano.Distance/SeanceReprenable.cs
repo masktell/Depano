@@ -31,7 +31,7 @@ public sealed class SeanceReprenable(ILiaisonPair liaison, Func<ICaptureEcran> c
     /// <summary>Vrai au début d'une coupure, faux quand l'image revient.</summary>
     public event Action<bool>? Coupure;
 
-    /// <summary>N'utilise que le relais, pour l'essayer.</summary>
+    /// <summary>N'utilise que le passage par le serveur, pour l'essayer.</summary>
     public bool RelaisImpose { get; init; }
 
     public Depart Depart { get; init; } = new();

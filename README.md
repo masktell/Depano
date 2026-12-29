@@ -67,7 +67,7 @@ Pour la personne aidée : que faire dans chaque situation, avec les écrans.
 | 📱 **Dépano S** | Une application, sur le **téléphone de l'aidant** | Affiche l'écran de l'appareil aidé, envoie la souris, le toucher et le clavier |
 | ☁️ **Le serveur de signalisation** | Sur internet, dans les **centres de données de Cloudflare**, sur le compte gratuit de l'aidant | Met les deux appareils en relation grâce au code |
 
-Le serveur de signalisation est un standard téléphonique : il met en relation, puis il ne participe plus à la conversation. L'écran du PC ne passe pas par lui.
+Le serveur de signalisation est un standard téléphonique : il met en relation, puis il ne participe plus à la conversation. L'écran du PC ne passe par lui que si les deux appareils ne peuvent pas se joindre directement, et il ne peut pas le lire.
 
 ```mermaid
 flowchart TB
@@ -87,7 +87,7 @@ flowchart TB
 ```
 
 - **Flèches fines (1 et 2) :** la mise en relation, par le serveur.
-- **Flèche épaisse (3) :** le dépannage, directement entre les deux appareils. Si une box ou un réseau mobile empêche cette liaison directe, la séance ne peut pas s'établir.
+- **Flèche épaisse (3) :** le dépannage, directement entre les deux appareils. Si un VPN, une box ou un réseau mobile empêche cette liaison directe, Dépano passe seul par le serveur, sans rien demander à personne. Il le fait aussi en pleine séance, après une dizaine de secondes d'image figée. Le serveur ne peut pas lire ce qu'il transporte. L'offre gratuite de Cloudflare permet environ 8 heures par jour de cette façon ; la liaison directe n'est pas limitée.
 
 Il n'y a rien à ouvrir ni à régler sur la box des parents : le PC et le téléphone appellent toujours le serveur eux-mêmes.
 
@@ -156,7 +156,7 @@ sequenceDiagram
     end
 ```
 
-Pendant la vérification, les messages entre le PC et le téléphone passent par le serveur, qui les transmet sans les modifier. Une fois la liaison directe établie, l'écran, la souris et le clavier ne passent plus par lui.
+Pendant la vérification, les messages entre le PC et le téléphone passent par le serveur, qui les transmet sans les modifier. Une fois la liaison directe établie, l'écran, la souris et le clavier ne passent plus par lui. Sans liaison directe, il les transporte chiffrés de bout en bout, sans pouvoir les lire.
 
 ### Et si quelque chose ne va pas ?
 

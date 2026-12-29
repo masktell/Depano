@@ -44,19 +44,6 @@ public class RouteDirecteTests
         if (doublePile) Assert.Equal(v6, prise.GetSocketOption(SocketOptionLevel.IPv6, (SocketOptionName)31));
     }
 
-    [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    public void Vpn_reconnu(bool materielle, bool attendu) =>
-        Assert.Equal(attendu, RouteDirecte.EstVpn(new CarteReseau(9, 9, materielle, false, 5), [Wifi]));
-
-    [Fact]
-    public void Machine_virtuelle_sans_carte_materielle() =>
-        Assert.False(RouteDirecte.EstVpn(new CarteReseau(9, 9, false, true, 5), []));
-
-    [Fact]
-    public void Pc_hors_ligne() => Assert.False(RouteDirecte.EstVpn(null, [Wifi]));
-
     [Fact]
     public void Carte_disparue()
     {

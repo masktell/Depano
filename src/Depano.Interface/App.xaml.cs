@@ -14,7 +14,6 @@ public partial class App : Application
     private InstanceUnique? _instance;
     private Assistance? _assistance;
     private Bandeau? _bandeau;
-    private bool _chercheVpn;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -46,7 +45,7 @@ public partial class App : Application
             if (p.PropertyName == nameof(Modele.EnSeance)) SuivreSeance(modele, fenetre);
         };
         assistance.Change += etat => Dispatcher.BeginInvoke(() => modele.Recevoir(etat));
-        new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => Battre(modele), Dispatcher).Start();
+        new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => modele.Battre(), Dispatcher).Start();
         SystemEvents.SessionSwitch += SessionChangee;
         void Regler()
         {
@@ -84,15 +83,6 @@ public partial class App : Application
 
     private static async void ChercherMiseAJour(Modele modele) =>
         modele.MiseAJour = await MiseAJour.Chercher(typeof(App).Assembly.GetName().Version!);
-
-    private async void Battre(Modele modele)
-    {
-        modele.Battre();
-        if (_chercheVpn) return;
-        _chercheVpn = true;
-        modele.Vpn = await Task.Run(RouteDirecte.VpnActif);
-        _chercheVpn = false;
-    }
 
     private void SuivreSeance(Modele modele, Fenetre fenetre)
     {

@@ -30,6 +30,12 @@ internal sealed class SeancePc
 {
     private static readonly TimeSpan AttenteRelais = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan AttenteConnexion = TimeSpan.FromSeconds(18);
+    // La liaison directe est toujours essayée d'abord : elle est plus rapide et ne coûte rien au serveur.
+    private static readonly TimeSpan AttenteDirecte = TimeSpan.FromSeconds(4);
+    // L'image est figée : la liaison directe, qui répond en une seconde, a moins de temps.
+    private static readonly TimeSpan AttenteDirecteReprise = TimeSpan.FromSeconds(2);
+    // Relié, le téléphone donne signe de vie au moins toutes les 3 secondes.
+    private static readonly TimeSpan SilenceMaximum = TimeSpan.FromSeconds(5);
     // Le réseau revenu, SIPSorcery peut mettre deux vérifications de 3 secondes à le constater.
     private static readonly TimeSpan AttenteRetour = TimeSpan.FromSeconds(7);
 
@@ -44,6 +50,8 @@ internal sealed class SeancePc
     private readonly TaskCompletionSource<Relais> _relais = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _connexion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<FinSeance> _fin = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _repondue = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private long _dernierSigne;
     private RTCPeerConnection? _pair;
     private RTCDataChannel? _canal;
     private bool _reponseRecue;
@@ -74,7 +82,7 @@ internal sealed class SeancePc
 
     public Func<Droits> Droits { get; init; } = () => default;
 
-    /// <summary>N'utilise que le relais, pour l'essayer.</summary>
+    /// <summary>N'utilise que le passage par le serveur, pour l'essayer.</summary>
     public bool RelaisImpose { get; init; }
 
     public EtatSeance Etat
@@ -95,13 +103,17 @@ internal sealed class SeancePc
         await using var demande = arret.Register(() => _fin.TrySetResult(FinSeance.ArreteeSurLePc));
         var reception = Recevoir(travail.Token);
         Task[] fils = [];
+        var secours = Task.CompletedTask;
         try
         {
             await Task.WhenAny(_relais.Task, _fin.Task, Task.Delay(AttenteRelais, travail.Token));
             if (!_fin.Task.IsCompleted)
             {
-                await Proposer(_relais.Task.IsCompletedSuccessfully ? _relais.Task.Result.Serveurs : []);
+                var relais = _relais.Task.IsCompletedSuccessfully ? _relais.Task.Result : new Relais([]);
+                await Proposer(relais.Serveurs);
+                if (relais.Secours is not null) secours = Secourir(relais.Secours, travail.Token);
                 await Task.WhenAny(_connexion.Task, _fin.Task, Task.Delay(AttenteConnexion, travail.Token));
+                _ = Surveiller(travail.Token);
                 if (_connexion.Task.IsCompleted) fils = [Lancer(_video.Executer, travail.Token), Lancer(Agir, travail.Token)];
                 else _fin.TrySetResult(FinSeance.ConnexionImpossible);
             }
@@ -113,6 +125,25 @@ internal sealed class SeancePc
             await Task.WhenAll(fils);
             await reception;
             _pair?.Dispose();
+            await secours;
+        }
+    }
+
+    /// <summary>Sans liaison directe, passe par le serveur jusqu'à la fin de la connexion. L'autre appareil fait de même.</summary>
+    private async Task Secourir(Secours secours, CancellationToken arret)
+    {
+        try
+        {
+            if (!RelaisImpose) await Task.WhenAny(_connexion.Task, Task.Delay(Numero > 1 ? AttenteDirecteReprise : AttenteDirecte, arret));
+            if (_connexion.Task.IsCompleted) return;
+            await using var tunnel = new TunnelSecours(secours);
+            await Task.WhenAll(tunnel.Pret, _repondue.Task).WaitAsync(arret);
+            if (_connexion.Task.IsCompleted) return;
+            Essayer(() => { _pair!.addIceCandidate(new RTCIceCandidateInit { candidate = tunnel.Candidat, sdpMid = "0" }); return true; });
+            await Task.Delay(Timeout.Infinite, arret);
+        }
+        catch (Exception e) when (e is OperationCanceledException or System.Net.Sockets.SocketException)
+        {
         }
     }
 
@@ -134,13 +165,16 @@ internal sealed class SeancePc
         var pair = _pair = new RTCPeerConnection(new RTCConfiguration
         {
             X_UseRtpFeedbackProfile = true,
-            iceTransportPolicy = RelaisImpose ? RTCIceTransportPolicy.relay : RTCIceTransportPolicy.all,
             iceServers = [.. serveurs.SelectMany(s => s.Urls.Select(url => new RTCIceServer
             {
                 urls = url, username = s.Utilisateur, credential = s.MotDePasse,
             }))],
         });
-        if (pair.GetRtpChannel()?.RtpSocket is { } prise) RouteDirecte.Attacher(prise);
+        if (pair.GetRtpChannel() is { } canal)
+        {
+            RouteDirecte.Attacher(canal.RtpSocket);
+            canal.OnStunMessageReceived += (_, _, _) => SigneDeVie();
+        }
         pair.addTrack(new MediaStreamTrack(new VideoFormat(VideoCodecsEnum.H264, 102, 90_000,
             "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"), MediaStreamStatusEnum.SendOnly));
         pair.OnKeyFrameRequested += _ => _video.DemanderImageCle();
@@ -164,13 +198,18 @@ internal sealed class SeancePc
         pair.onicecandidate += c => _ = EnvoyerCandidat(c, offreEnvoyee.Task);
         var offre = pair.createOffer();
         await pair.setLocalDescription(offre);
-        await Envoyer(new Offre(offre.sdp, Numero));
+        await Envoyer(new Offre(Completable(offre.sdp), Numero));
         offreEnvoyee.SetResult();
     }
 
+    /// <summary>Retire la fin annoncée des adresses : celle du secours peut arriver plus tard.</summary>
+    private string Completable(string sdp) => string.Join("\r\n", sdp.Split("\r\n").Where(l =>
+        !l.StartsWith("a=end-of-candidates", StringComparison.Ordinal)
+        && !(RelaisImpose && l.StartsWith("a=candidate", StringComparison.Ordinal))));
+
     private async Task EnvoyerCandidat(RTCIceCandidate? c, Task offreEnvoyee)
     {
-        if (c is null) return;
+        if (c is null || RelaisImpose) return;
         await offreEnvoyee;
         await Envoyer(new Candidat(c.candidate, c.sdpMid, c.sdpMLineIndex, Numero));
     }
@@ -219,11 +258,12 @@ internal sealed class SeancePc
                 _reponseRecue = true;
                 if (!Essayer(() => _pair.setRemoteDescription(new RTCSessionDescriptionInit
                     {
-                        type = RTCSdpType.answer, sdp = r.Sdp,
+                        type = RTCSdpType.answer, sdp = Completable(r.Sdp),
                     }) == SetDescriptionResultEnum.OK))
                     _fin.TrySetResult(FinSeance.ConnexionImpossible);
+                else _repondue.TrySetResult();
                 break;
-            case Candidat c when c.Numero == Numero && _reponseRecue && c.Index is >= 0 and <= ushort.MaxValue:
+            case Candidat c when !RelaisImpose && c.Numero == Numero && _reponseRecue && c.Index is >= 0 and <= ushort.MaxValue:
                 Essayer(() =>
                 {
                     _pair!.addIceCandidate(new RTCIceCandidateInit
@@ -271,8 +311,23 @@ internal sealed class SeancePc
         if (_pair!.connectionState != RTCPeerConnectionState.connected) _fin.TrySetResult(FinSeance.ConnexionPerdue);
     }
 
+    private void SigneDeVie() => Volatile.Write(ref _dernierSigne, Stopwatch.GetTimestamp());
+
+    /// <summary>Un VPN activé pendant la séance peut tout bloquer sans que WebRTC le voie avant longtemps.</summary>
+    private async Task Surveiller(CancellationToken arret)
+    {
+        SigneDeVie();
+        while (Stopwatch.GetElapsedTime(Volatile.Read(ref _dernierSigne)) < SilenceMaximum)
+        {
+            await Task.Delay(500, arret).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            if (arret.IsCancellationRequested) return;
+        }
+        _fin.TrySetResult(FinSeance.ConnexionPerdue);
+    }
+
     private void LireRapport(System.Net.IPEndPoint adresse, SDPMediaTypesEnum media, RTCPCompoundPacket rapport)
     {
+        SigneDeVie();
         if (media != SDPMediaTypesEnum.video) return;
         var mesures = rapport.ReceiverReport?.ReceptionReports ?? rapport.SenderReport?.ReceptionReports;
         var allerRetour = _pair!.VideoRtcpSession.RoundTripTime;

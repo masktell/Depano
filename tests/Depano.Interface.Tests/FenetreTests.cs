@@ -109,13 +109,7 @@ public class FenetreTests
         Assert.False(f.Topmost);
         Capturer(f, "fin");
 
-        modele.Vpn = true;
         modele.Recevoir(new EtatInterface(Etape.Code, "482915", 300));
-        Laisser();
-        Assert.Contains(modele.Avertissement, Textes(f));
-        Capturer(f, "vpn");
-
-        modele.Vpn = false;
         modele.MiseAJour = new MiseAJour(new Version(0, 3, 0), new Uri("https://depano.test/Depano-C.exe"));
         Laisser();
         Assert.Equal("Nouvelle version 0.3.0 disponible", Textes(f).First());
@@ -238,9 +232,6 @@ public class FenetreTests
         modele.Recevoir(new EtatInterface(Etape.Reconnexion));
         Laisser();
         Assert.Contains("Reconnexion…", Textes(b));
-        modele.Vpn = true;
-        Laisser();
-        Assert.Contains(modele.Avertissement, Textes(b));
         Capturer(b, "reconnexion");
         Trouver<Button>(b).Single().RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         Assert.Equal([new Arreter()], demandes);

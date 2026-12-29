@@ -95,19 +95,6 @@
         <Setter Property="BorderBrush" Value="{StaticResource Alerte}"/>
     </Style>
 
-    <Style x:Key="Avertissement" TargetType="TextBlock" BasedOn="{StaticResource Phrase}">
-        <Setter Property="FontSize" Value="20"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource TexteAlerte}"/>
-        <Setter Property="Text" Value="{Binding Avertissement}"/>
-        <Setter Property="Margin" Value="0,24,0,0"/>
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Avertissement}" Value="{x:Null}">
-                <Setter Property="Visibility" Value="Collapsed"/>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-
     <Style x:Key="Champ" TargetType="Control">
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="Padding" Value="8"/>

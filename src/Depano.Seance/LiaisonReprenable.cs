@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Depano.Seance;
 
@@ -19,10 +20,11 @@ public interface ILiaisonPair : IAsyncDisposable
 /// <summary>
 /// Liaison dont l'autre appareil est vérifié. Le serveur ne voit que des messages chiffrés. Après une
 /// coupure, elle revient seule pendant 60 secondes, puis annonce <see cref="Retablie"/>. La libérer
-/// termine la séance pour les deux appareils.
+/// termine la séance pour les deux appareils. <paramref name="secours"/> est l'adresse à utiliser si les
+/// appareils ne se joignent pas directement.
 /// </summary>
-public sealed class LiaisonReprenable(ILiaison liaison, byte[] cleCommune, bool cotePc,
-    Func<string, CancellationToken, Task<ILiaison>>? rejoindre = null, TimeProvider? horloge = null) : ILiaisonPair
+public sealed partial class LiaisonReprenable(ILiaison liaison, byte[] cleCommune, bool cotePc,
+    Func<string, CancellationToken, Task<ILiaison>>? rejoindre = null, TimeProvider? horloge = null, Uri? secours = null) : ILiaisonPair
 {
     private const int TailleAlea = 32;
     private static readonly TimeSpan DureeRetour = TimeSpan.FromSeconds(60);
@@ -64,6 +66,7 @@ public sealed class LiaisonReprenable(ILiaison liaison, byte[] cleCommune, bool 
 
     public async Task<MessageRecu?> Recevoir(CancellationToken arret)
     {
+        if (rejoindre is not null) _liaison.SuivreReseau();
         while (!_fin.IsCancellationRequested)
         {
             string? message;
@@ -88,7 +91,8 @@ public sealed class LiaisonReprenable(ILiaison liaison, byte[] cleCommune, bool 
                     _billet = Messages.Texte(m, "b");
                     break;
                 case "relais" when Negociation.LireRelais(m) is { } relais:
-                    return relais;
+                    return secours is not null && Messages.Texte(m, "secours") is { } jeton && Jeton().IsMatch(jeton)
+                        ? relais with { Secours = new Secours(secours, jeton) } : relais;
                 case "depart":
                     await Couper(null);
                     break;
@@ -174,6 +178,9 @@ public sealed class LiaisonReprenable(ILiaison liaison, byte[] cleCommune, bool 
         await Terminer(nouvelle);
         return false;
     }
+
+    [GeneratedRegex("^[0-9a-f]{64}$", RegexOptions.CultureInvariant)]
+    private static partial Regex Jeton();
 
     private async Task ProposerAlea(int numero, CancellationToken arret)
     {

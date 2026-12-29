@@ -42,7 +42,7 @@ public sealed class Assistance
         var r = _reglages() ?? throw new InvalidOperationException("Réglages absents");
         var attente = new AttenteAidant(await LiaisonServeur.Ouvrir(r.Serveur, arret), r.MotDePasse,
             TimeProvider.System,
-            (code, billet, arretRetour) => LiaisonServeur.Rejoindre(r.Serveur, code, billet, arretRetour));
+            (code, billet, arretRetour) => LiaisonServeur.Rejoindre(r.Serveur, code, billet, arretRetour), r.Serveur);
         return await attente.Attendre(afficher, arret);
     }
 

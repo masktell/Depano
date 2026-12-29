@@ -6,10 +6,11 @@ namespace Depano.Seance;
 /// <summary>
 /// Affiche un code et attend l'aidant. La durée du code et le nombre d'essais sont tenus ici :
 /// le serveur n'est pas digne de confiance. <paramref name="rejoindre"/> reçoit le code et le billet qui
-/// permettent de revenir après une coupure.
+/// permettent de revenir après une coupure. <paramref name="serveur"/> permet aux appareils de passer par lui
+/// quand ils ne se joignent pas directement.
 /// </summary>
 public sealed partial class AttenteAidant(ILiaison liaison, MotDePasseAidant motDePasse, TimeProvider horloge,
-    Func<string, string, CancellationToken, Task<ILiaison>>? rejoindre = null)
+    Func<string, string, CancellationToken, Task<ILiaison>>? rejoindre = null, Uri? serveur = null)
 {
     private const int EssaisMaximum = 3;
     private static readonly TimeSpan DureeCode = TimeSpan.FromMinutes(5);
@@ -113,7 +114,8 @@ public sealed partial class AttenteAidant(ILiaison liaison, MotDePasseAidant mot
                     await liaison.Envoyer(Messages.Pair(v.Tour3()), fin);
                     await liaison.Envoyer("""{"t":"verifie"}""", fin);
                     return new LiaisonReprenable(liaison, v.CleCommune(), cotePc: true,
-                        rejoindre is null ? null : (billet, arret) => rejoindre(_code, billet, arret), horloge);
+                        rejoindre is null ? null : (billet, arret) => rejoindre(_code, billet, arret), horloge,
+                        serveur is null ? null : LiaisonServeur.Route(serveur, $"secours/pc/{_code}"));
             }
         }
         catch (VerificationException)

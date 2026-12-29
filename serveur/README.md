@@ -2,6 +2,8 @@
 
 Met en relation le PC et le téléphone à l'aide d'un code à 6 chiffres. Il transmet leurs messages sans pouvoir lire ceux qui suivent la vérification, et ne reçoit jamais le mot de passe d'aidant.
 
+Quand les deux appareils ne se joignent pas directement, à cause d'un VPN par exemple, il transporte aussi l'écran et les actions, chiffrés de bout en bout (`/secours/…`). Les paquets sont regroupés pour ménager l'offre gratuite : environ 8 heures par jour.
+
 Il fonctionne sur l'offre gratuite de Cloudflare (Workers et Durable Objects).
 
 ## Essais sur le PC
@@ -36,4 +38,4 @@ Chaque commande demande la valeur, sans l'afficher.
 | `TURN_KEY_ID` | Identifiant de la clé du relais | `npx wrangler secret put TURN_KEY_ID` |
 | `TURN_KEY_API_TOKEN` | Secret de la clé du relais | `npx wrangler secret put TURN_KEY_API_TOKEN` |
 
-Ces secrets sont facultatifs : sans eux, seule la liaison directe est proposée.
+Ces secrets sont facultatifs : sans eux, la liaison est directe ou passe par ce serveur.

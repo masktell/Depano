@@ -7,7 +7,6 @@ namespace Depano.Interface;
 public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
 {
     private EtatInterface? _etat;
-    private bool _vpn;
     private ModeleMotDePasse? _motDePasse;
     private MiseAJour? _miseAJour;
     private long _recuA;
@@ -115,23 +114,6 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
     /// <summary>Jamais pendant une demande ou une séance.</summary>
     public bool VoirMiseAJour => _miseAJour is not null && PeutChangerMotDePasse;
 
-    /// <summary>Internet passe par un VPN.</summary>
-    public bool Vpn
-    {
-        get => _vpn;
-        set
-        {
-            if (_vpn == value) return;
-            _vpn = value;
-            Change(nameof(Avertissement));
-        }
-    }
-
-    /// <summary>Un VPN empêche parfois la liaison. Null s'il n'y a rien à dire.</summary>
-    public string? Avertissement => _vpn && _etat is { Etape: Etape.Code or Etape.Reconnexion }
-        or { Motif: MotifArret.ConnexionImpossible or MotifArret.ConnexionPerdue }
-        ? "Un VPN est actif sur ce PC. Coupez-le si la connexion ne se fait pas." : null;
-
     public void Recevoir(EtatInterface etat)
     {
         if (etat.Etape == Etape.Demande && (_etat?.Etape != Etape.Demande || _etat.Demande != etat.Demande)) _demandeA = horloge.GetTimestamp();
@@ -167,7 +149,7 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
         foreach (var nom in new[]
         {
             nameof(Code), nameof(CodeEpele), nameof(Decompte), nameof(Texte), nameof(Bouton), nameof(Bandeau),
-            nameof(VoirCode), nameof(VoirDemande), nameof(VoirMessage), nameof(EnSeance), nameof(Avertissement), nameof(MotDePasse),
+            nameof(VoirCode), nameof(VoirDemande), nameof(VoirMessage), nameof(EnSeance), nameof(MotDePasse),
             nameof(PeutChangerMotDePasse), nameof(VoirMiseAJour),
             nameof(VoirEtapes), nameof(PeutAccepter), nameof(BoutonAccepter),
         }) Change(nom);

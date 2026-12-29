@@ -22,10 +22,10 @@ public abstract class EssaiSeance : IAsyncLifetime
     private protected SeanceReprenable Reprenable = null!;
     private protected Depart Depart = new();
 
-    private protected void Demarrer(Func<string, string>? modifierReponse = null, bool relaisImpose = false)
+    private protected void Demarrer(Func<string, string>? modifierReponse = null, bool relaisImpose = false, Uri? secours = null)
     {
-        var (pc, telephone) = LiaisonEnMemoire.Paire(out Serveur);
-        Telephone = new TelephoneDeTest(telephone, modifierReponse);
+        var (pc, telephone) = LiaisonEnMemoire.Paire(out Serveur, secours);
+        Telephone = new TelephoneDeTest(telephone, modifierReponse) { SecoursImmediat = relaisImpose && secours is not null };
         // Chaque connexion ouvre sa propre capture, qui donne d'abord une image complète.
         var seance = new SeanceReprenable(pc, () => Ecran = new EcranFictif { Total = TotalEcrans }, Sortie, Horloge) { RelaisImpose = relaisImpose, Depart = Depart };
         seance.Coupure += Coupures.Enqueue;
@@ -278,5 +278,40 @@ public class RelaisTests : EssaiSeance
         Demarrer(relaisImpose: true);
         Assert.Equal(FinSeance.ConnexionImpossible, await Seance.WaitAsync(TimeSpan.FromSeconds(20)));
         Assert.Empty(Telephone.Images);
+    }
+
+    [Fact]
+    public async Task Sans_liaison_directe_tout_passe_par_le_serveur()
+    {
+        using var serveur = new ServeurSecours();
+        Demarrer(relaisImpose: true, secours: serveur.Adresse);
+        await Attente.Que(() => !Telephone.Images.IsEmpty);
+        Assert.Equal(true, Reprenable.Etat!.Relayee);
+        Assert.True(EstImageCle(Telephone.Images.First()));
+        await Telephone.Agir("""{"t":"deplacer","x":10,"y":20}""");
+        await Attente.Que(() => !Sortie.Appels.IsEmpty);
+        Assert.All(serveur.Jetons, j => Assert.Matches("^[0-9a-f]{64}$", j));
+
+        // Une coupure brève du serveur se répare sans nouvelle connexion.
+        serveur.Couper();
+        await Attente.Que(() => serveur.Ouvertures == 4);
+        var recues = Telephone.Images.Count;
+        Ecran.Changer(320, 240);
+        await Attente.Que(() => Telephone.Images.Count > recues);
+        Assert.Single(Telephone.Offres);
+
+        await Telephone.Terminer();
+        Assert.Equal(FinSeance.ArreteeParLeTelephone, await Seance.WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    public async Task Liaison_directe_sans_solliciter_le_serveur()
+    {
+        using var serveur = new ServeurSecours();
+        Demarrer(secours: serveur.Adresse);
+        await Attente.Que(() => !Telephone.Images.IsEmpty);
+        await Task.Delay(5000);
+        Assert.Equal(false, Reprenable.Etat!.Relayee);
+        Assert.Equal(0, serveur.Ouvertures);
     }
 }

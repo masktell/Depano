@@ -11,6 +11,9 @@ public interface ILiaison : IAsyncDisposable
 
     /// <summary>Renvoie null quand la liaison est fermée.</summary>
     Task<string?> Recevoir(CancellationToken arret);
+
+    /// <summary>Ferme la liaison dès que le PC change de réseau, sans attendre de constater sa perte.</summary>
+    void SuivreReseau() { }
 }
 
 public enum MotifFin { Expire, TropDErreurs, ServeurRefuse, ServeurInjoignable }
@@ -28,6 +31,7 @@ public sealed class LiaisonServeur : ILiaison
     // Une coupure silencieuse est constatée en 15 secondes au plus : il en reste assez pour revenir.
     private static readonly TimeSpan Surveillance = TimeSpan.FromSeconds(5);
     private readonly ClientWebSocket _socket = new();
+    private RouteInternet? _route;
 
     private LiaisonServeur(TimeSpan surveillance)
     {
@@ -51,7 +55,7 @@ public sealed class LiaisonServeur : ILiaison
         CancellationToken arret) => Relier(Route(serveur, "pc"), null, surveillance, arret);
 
     /// <summary>Le serveur peut se trouver dans un sous-dossier.</summary>
-    private static Uri Route(Uri serveur, string chemin) => new($"{serveur.AbsoluteUri.TrimEnd('/')}/{chemin}");
+    internal static Uri Route(Uri serveur, string chemin) => new($"{serveur.AbsoluteUri.TrimEnd('/')}/{chemin}");
 
     private static async Task<ILiaison> Relier(Uri adresse, string? billet, TimeSpan surveillance,
         CancellationToken arret)
@@ -77,6 +81,8 @@ public sealed class LiaisonServeur : ILiaison
             throw;
         }
     }
+
+    public void SuivreReseau() => _route ??= new RouteInternet(_socket.Abort);
 
     public async Task Envoyer(string message, CancellationToken arret)
     {
@@ -118,6 +124,7 @@ public sealed class LiaisonServeur : ILiaison
 
     public async ValueTask DisposeAsync()
     {
+        _route?.Dispose();
         try
         {
             using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(2));

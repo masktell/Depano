@@ -29,7 +29,6 @@
                        TextAlignment="Left" VerticalAlignment="Center"/>
             <Button Style="{StaticResource Rouge}" MinHeight="56" Cursor="Arrow" Click="Arreter">ARRÊTER</Button>
         </StackPanel>
-        <TextBlock Style="{StaticResource Avertissement}" MaxWidth="420" Margin="0,8,10,8"/>
         </StackPanel>
     </Border>
 </Window>

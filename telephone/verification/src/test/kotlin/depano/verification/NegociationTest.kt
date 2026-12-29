@@ -30,7 +30,7 @@ class NegociationTest {
     private val cle = ByteArray(32) { it.toByte() }
     private val fictive = LiaisonFictive()
     private val pc = CanalChiffre(cle, cotePc = true)
-    private val liaison = LiaisonReprenable(fictive, cle)
+    private val liaison = LiaisonReprenable(fictive, cle, secours = "https://depano.test/secours/aidant/123456")
 
     private fun donner(message: String) { fictive.versTelephone.trySend(message) }
     private fun donnerChiffre(clair: String) =
@@ -76,6 +76,22 @@ class NegociationTest {
             ),
             assertIs<Relais>(recevoir()),
         )
+    }
+
+    @Test
+    fun secours_annonce_par_le_serveur() = runBlocking {
+        val jeton = "a".repeat(64)
+        donner("""{"t":"relais","iceServers":[],"secours":"$jeton"}""")
+        assertEquals(Relais(emptyList(), Secours("https://depano.test/secours/aidant/123456", jeton)), assertIs<Relais>(recevoir()))
+    }
+
+    /** Un serveur plus ancien ne propose pas de secours. */
+    @Test
+    fun secours_absent_ou_illisible() = runBlocking {
+        for (champ in listOf("", ""","secours":5""", ""","secours":"abc"""", ""","secours":"${"a".repeat(64)}\\n"""")) {
+            donner("""{"t":"relais","iceServers":[]$champ}""")
+            assertEquals(Relais(emptyList()), assertIs<Relais>(recevoir()))
+        }
     }
 
     @Test

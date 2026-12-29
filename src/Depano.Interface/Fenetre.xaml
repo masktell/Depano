@@ -96,7 +96,6 @@
                        AutomationProperties.LiveSetting="Off"/>
             <TextBlock Style="{StaticResource Phrase}" FontSize="20" Margin="0,8,0,24" Text="Pas encore au téléphone ? Appelez d'abord votre aidant."/>
             <Button Style="{StaticResource Neutre}" HorizontalAlignment="Center" Click="NouveauCode">Nouveau code</Button>
-            <TextBlock Style="{StaticResource Avertissement}"/>
         </StackPanel>
 
         <StackPanel Margin="40,36" VerticalAlignment="Center" Visibility="{Binding VoirDemande, Converter={StaticResource Visible}}">
@@ -129,7 +128,6 @@
                     </Style>
                 </Button.Style>
             </Button>
-            <TextBlock Style="{StaticResource Avertissement}"/>
         </StackPanel>
 
         <local:EcranMotDePasse DataContext="{Binding MotDePasse}">

@@ -15,7 +15,7 @@ Essais réalisés le 26 décembre 2026 à travers le serveur en ligne, avec les 
 | Code vieux de 5 minutes | Réussi | « Code expiré » sur le PC, code refusé au téléphone |
 | Mauvaise clé d'installation | Réussi | Aucun code attribué |
 | PC et téléphone sur deux réseaux différents | À venir | Avec l'application Android |
-| Relais TURN | À venir | Non configuré : le serveur ne propose que la liaison directe |
+| Passage par le serveur sans liaison directe | Réussi | PC sous VPN en Wi-Fi, téléphone en 4G : séance établie en 7 secondes, image régulière pendant 4 minutes ; VPN activé en pleine séance : reprise seule en une dizaine de secondes |
 
 Le test qui calcule une clé Argon2id sur le PC dure [1 s]. La durée sur un téléphone est à mesurer avec l'application Android.
 

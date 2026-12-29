@@ -22,6 +22,7 @@ class FinDuCodeException(val motif: MotifFin, cause: Throwable? = null) : Except
 class AttenteAidant(
     private val liaison: Liaison,
     private val motDePasse: MotDePasseAidant,
+    private val serveur: String? = null,
     private val rejoindre: (suspend (code: String, billet: String) -> Ouverture)? = null,
     private val dureeCodeMs: Long = 5 * 60_000L,
     private val attenteServeurMs: Long = 30_000L,
@@ -81,7 +82,9 @@ class AttenteAidant(
                     currentCoroutineContext().ensureActive()
                     liaison.envoyer(pair(v.tour3()))
                     liaison.envoyer("""{"t":"verifie"}""")
-                    return LiaisonReprenable(liaison, cle, cotePc = true, rejoindre?.let { revenir -> { billet -> revenir(code, billet) } })
+                    return LiaisonReprenable(
+                        liaison, cle, cotePc = true, serveur?.let { "$it/secours/pc/$code" }, rejoindre?.let { revenir -> { billet -> revenir(code, billet) } },
+                    )
                 }
             }
         } catch (_: VerificationException) {
@@ -119,7 +122,10 @@ class AttenteAidant(
                 throw FinDuCodeException(MotifFin.SERVEUR_INJOIGNABLE, e)
             }
             return when (ouverture) {
-                is Ouverture.Ouverte -> AttenteAidant(ouverture.liaison, motDePasse, { code, billet -> LiaisonOkHttp.rejoindre("$serveur/pc/$code", billet) })
+                is Ouverture.Ouverte -> AttenteAidant(
+                    ouverture.liaison, motDePasse, serveur = serveur,
+                    rejoindre = { code, billet -> LiaisonOkHttp.rejoindre("$serveur/pc/$code", billet) },
+                )
                 // Un site répond à cette adresse, mais ce n'est pas un serveur de Dépano.
                 is Ouverture.Refusee -> throw FinDuCodeException(
                     if (ouverture.statut in 200..499 && ouverture.statut != 429) MotifFin.SERVEUR_REFUSE else MotifFin.SERVEUR_INJOIGNABLE,

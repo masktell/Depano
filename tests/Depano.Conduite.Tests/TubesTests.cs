@@ -47,8 +47,11 @@ public class TubesTests : IAsyncLifetime
             _pair.DuTelephone.Writer.TryWrite(m);
             Assert.Equal(m, await Recevoir());
         }
-        _pair.DuTelephone.Writer.TryWrite(new Relais([new ServeurIce(["turn:a", "turns:b"], "u", "p"), new ServeurIce(["stun:c"], null, null)]));
-        var serveurs = Assert.IsType<Relais>(await Recevoir()).Serveurs;
+        _pair.DuTelephone.Writer.TryWrite(new Relais([new ServeurIce(["turn:a", "turns:b"], "u", "p"), new ServeurIce(["stun:c"], null, null)],
+            new Secours(new Uri("wss://depano.test/dossier/secours/pc/123456"), "abc")));
+        var relais = Assert.IsType<Relais>(await Recevoir());
+        Assert.Equal(new Secours(new Uri("wss://depano.test/dossier/secours/pc/123456"), "abc"), relais.Secours);
+        var serveurs = relais.Serveurs;
         Assert.Equal(["turn:a", "turns:b"], serveurs[0].Urls);
         Assert.Equal(("u", "p", null), (serveurs[0].Utilisateur, serveurs[0].MotDePasse, serveurs[1].Utilisateur));
 

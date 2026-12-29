@@ -22,9 +22,14 @@ public static class MessagesTube
                 ["urls"] = new JsonArray([.. s.Urls.Select(u => JsonValue.Create(u))]),
                 ["username"] = s.Utilisateur, ["credential"] = s.MotDePasse,
             })]),
+            ["secours"] = r.Secours is null ? null : new JsonObject { ["adresse"] = r.Secours.Adresse.AbsoluteUri, ["jeton"] = r.Secours.Jeton },
         }.ToJsonString(Lisible),
         _ => Encoding.UTF8.GetString(Negociation.Ecrire(message)),
     };
+
+    private static Secours? LireSecours(JsonObject? json) =>
+        Uri.TryCreate(Messages.Texte(json, "adresse"), UriKind.Absolute, out var adresse) && Messages.Texte(json, "jeton") is { } jeton
+            ? new Secours(adresse, jeton) : null;
 
     /// <summary>Renvoie null pour un message inconnu ou incomplet.</summary>
     public static MessageRecu? Lire(string ligne)
@@ -36,7 +41,7 @@ public static class MessagesTube
             {
                 "retablie" => new Retablie(),
                 "demander_relais" => new DemanderRelais(),
-                "relais" => Negociation.LireRelais(json),
+                "relais" when Negociation.LireRelais(json) is { } relais => relais with { Secours = LireSecours(json?["secours"] as JsonObject) },
                 _ => Negociation.Lire(Encoding.UTF8.GetBytes(ligne)),
             };
         }

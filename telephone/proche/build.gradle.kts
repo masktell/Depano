@@ -15,8 +15,8 @@ android {
         applicationId = "depano.proche"
         minSdk = 29
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.2.6"
+        versionCode = 8
+        versionName = "0.2.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }

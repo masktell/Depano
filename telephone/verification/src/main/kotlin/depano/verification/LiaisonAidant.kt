@@ -63,7 +63,7 @@ class LiaisonAidant(
                 is Ouverture.Refusee -> return refus(o.statut)
             }
             val sel = attente?.sel ?: lireSel(suivant(liaison, "sel"))
-            val resultat = verifier(liaison, code, sel, motDePasse) { billet -> rejoindre(adresse, billet) }
+            val resultat = verifier(liaison, code, sel, motDePasse, "$serveur/secours/aidant/$code") { billet -> rejoindre(adresse, billet) }
             if (resultat is Resultat.MotDePasseErrone && resultat.reste > 0) enAttente = EnAttente(code, liaison, sel)
             garder = enAttente != null || resultat is Resultat.Verifiee
             return resultat
@@ -79,7 +79,7 @@ class LiaisonAidant(
     }
 
     private suspend fun verifier(
-        liaison: Liaison, code: String, sel: ByteArray, motDePasse: String, revenir: suspend (String) -> Ouverture,
+        liaison: Liaison, code: String, sel: ByteArray, motDePasse: String, secours: String, revenir: suspend (String) -> Ouverture,
     ): Resultat {
         // Calculs longs, hors du fil de l'interface.
         suspend fun <T> calculer(action: () -> T) = withContext(Dispatchers.Default) { action() }
@@ -93,7 +93,7 @@ class LiaisonAidant(
             suivant(liaison, "tour2").let { m -> calculer { v.recevoirTour2(m.toString()) } }
             liaison.envoyer(pair(v.tour3()))
             suivant(liaison, "tour3").let { m -> calculer { v.recevoirTour3(m.toString()) } }
-            return Resultat.Verifiee(LiaisonReprenable(liaison, v.cleCommune(), rejoindre = revenir))
+            return Resultat.Verifiee(LiaisonReprenable(liaison, v.cleCommune(), rejoindre = revenir, secours = secours))
         } catch (e: Refus) {
             return e.resultat
         }

@@ -34,7 +34,7 @@ catch (ArgumentException)
 try
 {
     var attente = new AttenteAidant(await LiaisonServeur.Ouvrir(serveur, default), motDePasse, TimeProvider.System,
-        (code, billet, arretRetour) => LiaisonServeur.Rejoindre(serveur, code, billet, arretRetour));
+        (code, billet, arretRetour) => LiaisonServeur.Rejoindre(serveur, code, billet, arretRetour), serveur);
     await using var liaison = new LiaisonTamponnee(await attente.Attendre(
         code => Console.WriteLine($"Code : {code[..3]} {code[3..]} (valable 5 minutes)"), default));
 
@@ -86,7 +86,7 @@ try
         FinSeance.ArreteeParLeTelephone => "Séance arrêtée par le téléphone.",
         FinSeance.ArreteeSurLePc => "Séance arrêtée.",
         FinSeance.ConnexionPerdue => "Connexion perdue.",
-        _ => "Connexion directe impossible.",
+        _ => "Connexion impossible.",
     });
     AttendreFermeture();
     return 0;

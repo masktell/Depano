@@ -6,12 +6,13 @@ const refus = (status: number) => new Response(null, { status });
 export default {
   async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const [, role, code] = /^\/(pc|aidant)\/(\d{6})$/.exec(pathname) ?? [];
+    const [, secours, role, code] = /^\/(secours\/)?(pc|aidant)\/(\d{6})$/.exec(pathname) ?? [];
     if (pathname !== "/pc" && !code) return refus(404);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return refus(426);
 
     const ip = request.headers.get("CF-Connecting-IP") ?? "inconnue";
-    if (!(await env.LIMITE_IP.limit({ key: reseau(ip) })).success) return refus(429);
+    // Le secours a son propre compte : il ne doit pas empêcher un appareil de revenir après une coupure.
+    if (!(await env.LIMITE_IP.limit({ key: (secours ?? "") + reseau(ip) })).success) return refus(429);
 
     // Un PC ne rejoint un code existant qu'avec son billet.
     if (role === "pc" && !request.headers.has("Depano-Billet")) return refus(404);

@@ -17,6 +17,8 @@ import depano.verification.Relais
 import depano.verification.Reponse
 import depano.verification.Reprendre
 import depano.verification.Retablie
+import depano.verification.Secours
+import depano.verification.TunnelSecours
 import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.coroutines.resume
@@ -46,7 +48,7 @@ import org.webrtc.RtpTransceiver
 import org.webrtc.SdpObserver
 import org.webrtc.SessionDescription
 
-/** Une connexion directe avec l'aidant : envoie l'écran et exécute les actions reçues. */
+/** Une connexion avec l'aidant, directe ou à défaut par le serveur : envoie l'écran et exécute les actions reçues. */
 class ConnexionWebRtc(
     private val video: PartageVideo,
     private val numero: Int,
@@ -64,13 +66,17 @@ class ConnexionWebRtc(
     private var pair: PeerConnection? = null
     private var actions: DataChannel? = null
     private var reponseRecue = false
+    private val repondue = CompletableDeferred<Unit>()
+    private var tunnel: TunnelSecours? = null
 
     init {
         portee.launch { recevoir() }
         portee.launch { for (message in envois) envoyer(message) }
         portee.launch {
             try {
-                proposer(withTimeoutOrNull(ATTENTE_RELAIS_MS) { relais.await() })
+                val annonce = withTimeoutOrNull(ATTENTE_RELAIS_MS) { relais.await() }
+                proposer(annonce)
+                annonce?.secours?.let { launch { secourir(it) } }
             } catch (_: NegociationException) {
                 fin.complete(FinAide.CONNEXION_IMPOSSIBLE)
             }
@@ -86,6 +92,17 @@ class ConnexionWebRtc(
         actions = null
         pair?.dispose()
         pair = null
+        tunnel?.close()
+        tunnel = null
+    }
+
+    /** Sans liaison directe, passe par le serveur jusqu'à la fin de la connexion. L'aidant fait de même. */
+    private suspend fun secourir(secours: Secours) {
+        if (withTimeoutOrNull(if (numero > 1) ATTENTE_DIRECTE_REPRISE_MS else ATTENTE_DIRECTE_MS) { etablie.await() } != null) return
+        val tunnel = TunnelSecours(secours).also { tunnel = it }
+        tunnel.pret.await()
+        repondue.await()
+        if (!etablie.isCompleted) pair?.addIceCandidate(IceCandidate("", 0, tunnel.candidat))
     }
 
     private suspend fun proposer(relais: Relais?) {
@@ -128,6 +145,7 @@ class ConnexionWebRtc(
                 reponseRecue = true
                 try {
                     attendre { p.setRemoteDescription(it, SessionDescription(SessionDescription.Type.ANSWER, message.sdp)) }
+                    repondue.complete(Unit)
                 } catch (_: NegociationException) {
                     fin.complete(FinAide.CONNEXION_IMPOSSIBLE)
                 }
@@ -216,6 +234,10 @@ class ConnexionWebRtc(
 
     private companion object {
         const val ATTENTE_RELAIS_MS = 6_000L
+        // La liaison directe est toujours essayée d'abord : elle est plus rapide et ne coûte rien au serveur.
+        const val ATTENTE_DIRECTE_MS = 4_000L
+        // L'image est figée : la liaison directe, qui répond en une seconde, a moins de temps.
+        const val ATTENTE_DIRECTE_REPRISE_MS = 2_000L
         const val ATTENTE_CONNEXION_MS = 18_000L
         const val ATTENTE_RETOUR_MS = 7_000L
         const val DEBIT_MAXIMUM = 4_000_000

@@ -23,14 +23,18 @@ internal sealed class LiaisonEnMemoire : ILiaison
 
     public static (LiaisonReprenable Pc, LiaisonReprenable Telephone) Paire() => Paire(out _);
 
-    public static (LiaisonReprenable Pc, LiaisonReprenable Telephone) Paire(out LiaisonEnMemoire serveur)
+    private const string AnnonceRelais = """{"t":"relais","iceServers":[],"secours":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}""";
+
+    /// <summary><paramref name="secours"/> est l'adresse d'un <see cref="ServeurSecours"/>.</summary>
+    public static (LiaisonReprenable Pc, LiaisonReprenable Telephone) Paire(out LiaisonEnMemoire serveur, Uri? secours = null)
     {
         var cle = Enumerable.Range(0, 32).Select(i => (byte)i).ToArray();
         var (pc, telephone) = (new LiaisonEnMemoire(), new LiaisonEnMemoire());
         (pc._autre, telephone._autre) = (telephone, pc);
         serveur = pc;
-        foreach (var l in new[] { pc, telephone }) l._recus.Writer.TryWrite("""{"t":"relais","iceServers":[]}""");
-        return (new LiaisonReprenable(pc, cle, cotePc: true), new LiaisonReprenable(telephone, cle, cotePc: false));
+        foreach (var l in new[] { pc, telephone }) l._recus.Writer.TryWrite(AnnonceRelais);
+        return (new LiaisonReprenable(pc, cle, cotePc: true, secours: secours is null ? null : new Uri(secours, "pc")),
+            new LiaisonReprenable(telephone, cle, cotePc: false, secours: secours is null ? null : new Uri(secours, "aidant")));
     }
 
     public Task Envoyer(string message, CancellationToken arret)
@@ -38,7 +42,7 @@ internal sealed class LiaisonEnMemoire : ILiaison
         if (message == """{"t":"relais"}""")
         {
             DemandesDeRelais++;
-            Annoncer("""{"t":"relais","iceServers":[]}""");
+            Annoncer(AnnonceRelais);
         }
         else _autre._recus.Writer.TryWrite(message);
         return Task.CompletedTask;

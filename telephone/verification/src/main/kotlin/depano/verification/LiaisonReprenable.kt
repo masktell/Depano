@@ -27,12 +27,13 @@ interface LiaisonPair {
 /**
  * Liaison dont l'autre appareil est vérifié. [cotePc] : celui-ci est l'appareil aidé, PC ou téléphone.
  * Le serveur ne voit que des messages chiffrés. Après une coupure, elle revient seule pendant 60 secondes,
- * puis annonce [Retablie].
+ * puis annonce [Retablie]. [secours] est l'adresse à utiliser si les appareils ne se joignent pas directement.
  */
 class LiaisonReprenable internal constructor(
     private var liaison: Liaison,
     private val cleCommune: ByteArray,
     private val cotePc: Boolean = false,
+    private val secours: String? = null,
     private val rejoindre: (suspend (billet: String) -> Ouverture)? = null,
 ) : LiaisonPair {
     private class Attendu(val numero: Int, val alea: ByteArray)
@@ -72,7 +73,7 @@ class LiaisonReprenable internal constructor(
             val contenu = m["m"] as? JsonObject
             when (m.texte("t")) {
                 "billet" -> billet = m.texte("b")
-                "relais" -> Negociation.lireRelais(m)?.let { return it }
+                "relais" -> Negociation.lireRelais(m)?.let { return it.copy(secours = lireSecours(m)) }
                 "depart" -> suspendre(null)
                 "retour" -> m.entier("n")?.let { proposerAlea(it) }
                 "pair" -> if (contenu.texte("e") == "r") {
@@ -89,6 +90,12 @@ class LiaisonReprenable internal constructor(
             }
         }
         return null
+    }
+
+    /** Null avec un serveur plus ancien. */
+    private fun lireSecours(m: JsonObject): Secours? {
+        val jeton = m.texte("secours")?.takeIf(JETON::matches) ?: return null
+        return secours?.let { Secours(it, jeton) }
     }
 
     /** Force un retour : à appeler quand le téléphone change de réseau. */
@@ -185,5 +192,6 @@ class LiaisonReprenable internal constructor(
         const val DUREE_ESSAI_MS = 10_000L
         const val PAUSE_MS = 2_000L
         const val INCONNU = 404
+        val JETON = Regex("[0-9a-f]{64}")
     }
 }

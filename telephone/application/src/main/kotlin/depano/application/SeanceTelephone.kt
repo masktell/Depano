@@ -16,7 +16,9 @@ import depano.verification.Reponse
 import depano.verification.Reprendre
 import depano.verification.Reprise
 import depano.verification.Retablie
+import depano.verification.Secours
 import depano.verification.ServeurIce
+import depano.verification.TunnelSecours
 import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.coroutines.resume
@@ -110,6 +112,9 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
     private var pair: PeerConnection? = null
     private var actions: DataChannel? = null
     private var serveurs = emptyList<ServeurIce>()
+    private var secours: Secours? = null
+    private var tunnel: TunnelSecours? = null
+    private var passage: Job? = null
     private var delai: Job? = null
     private var relance: Job? = null
     private var retablieLe = Long.MIN_VALUE / 2
@@ -180,7 +185,10 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
         while (true) {
             val message = liaison.recevoir() ?: break
             when (message) {
-                is Relais -> serveurs = message.serveurs
+                is Relais -> {
+                    serveurs = message.serveurs
+                    secours = message.secours
+                }
                 is Offre -> {
                     _telephone.compareAndSet(null, false)
                     if (reprise.accepter(message.numero)) repondre(message)
@@ -223,9 +231,19 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
             // La réponse part avant les adresses, que la ligne suivante fait chercher.
             envois.trySend(Reponse(reponse.description, offre.numero))
             attendre { pair.setLocalDescription(it, reponse) }
+            secours?.let { passage = portee.launch { secourir(it, offre.numero) } }
         } catch (_: NegociationException) {
             terminer(FinSeance.CONNEXION_IMPOSSIBLE)
         }
+    }
+
+    /** Sans liaison directe, passe par le serveur jusqu'à la fin de la connexion. L'autre appareil fait de même. */
+    private suspend fun secourir(secours: Secours, numero: Int) {
+        delay(if (numero > 1) ATTENTE_DIRECTE_REPRISE_MS else ATTENTE_DIRECTE_MS)
+        if (!reprise.estActuelle(numero) || _etat.value == EtatSeance.EnCours) return
+        val tunnel = TunnelSecours(secours).also { tunnel = it }
+        tunnel.pret.await()
+        if (_etat.value != EtatSeance.EnCours) pair?.addIceCandidate(IceCandidate("", 0, tunnel.candidat))
     }
 
     /** Libère la connexion précédente. La dernière image reste affichée. */
@@ -236,6 +254,9 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
         actions = null
         pair?.dispose()
         pair = null
+        passage?.cancel()
+        tunnel?.close()
+        tunnel = null
     }
 
     private fun couper() {
@@ -381,6 +402,10 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
         const val ATTENTE_CONNEXION_MS = 25_000L
         const val ATTENTE_RETOUR_MS = 10_000L
         const val ENVOI_FIN_MS = 2_000L
+        // La liaison directe est toujours essayée d'abord : elle est plus rapide et ne coûte rien au serveur.
+        const val ATTENTE_DIRECTE_MS = 4_000L
+        // L'image est figée : la liaison directe, qui répond en une seconde, a moins de temps.
+        const val ATTENTE_DIRECTE_REPRISE_MS = 2_000L
         // Une courte coupure se répare souvent seule.
         const val RETOUR_SPONTANE_MS = 3_000L
         const val LIAISON_FRAICHE_MS = 10_000L

@@ -84,3 +84,23 @@ export async function ouvrirVerifiee() {
 
 export const revenir = async (role: Role, code: string, billet: string) =>
   relier(await demander(`/${role}/${code}`, { "Depano-Billet": billet }));
+
+/** Une paire vérifiée, avec le jeton de secours de chaque appareil. */
+export async function ouvrirSecourable() {
+  const paire = await ouvrirPaire();
+  paire.pc.envoyer({ t: "verifie" });
+  return { ...paire, jetons: { pc: (await paire.pc.suivant()).secours, aidant: (await paire.aidant.suivant()).secours } as Record<Role, string> };
+}
+
+/** Ouvre une liaison de secours et garde les paquets reçus. */
+export async function secourir(role: Role, code: string, jeton: string) {
+  const reponse = await demander(`/secours/${role}/${code}`, { "Depano-Billet": jeton });
+  if (!reponse.webSocket) throw new Error(`Liaison refusée : ${reponse.status}`);
+  const ws = reponse.webSocket;
+  const paquets: number[][] = [];
+  ws.binaryType = "arraybuffer";
+  ws.addEventListener("message", (e) => paquets.push([...new Uint8Array(e.data as ArrayBuffer)]));
+  const fermeture = new Promise<number>((r) => ws.addEventListener("close", (e) => r(e.code)));
+  ws.accept();
+  return { ws, paquets, fermeture };
+}

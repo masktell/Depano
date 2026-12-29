@@ -41,12 +41,14 @@ Dépano pour Windows est un seul fichier, `Depano.exe`, sans installation. Le pa
 - **Demande en cours :** le PC constate qu'il n'a plus accès au bureau affiché et l'indique au téléphone.
 - **Fin :** touches et boutons relâchés, agent arrêté, aucun réglage laissé dans Windows. Restent les réglages de l'aidant et le dossier temporaire où .NET extrait ses bibliothèques.
 
-## VPN actif sur le PC
+## VPN et réseaux qui bloquent la liaison directe
 
-- La liaison passe par la vraie carte réseau du PC, à côté du VPN, sans droits particuliers. Le reste du PC continue de passer par le VPN. Les échanges de Dépano restent chiffrés.
-- Sur le même réseau, la séance s'établit et continue avec le VPN actif.
-- Avec le téléphone en réseau mobile, la liaison directe a besoin de l'IPv6, que certains VPN bloquent. Le VPN doit alors être coupé.
-- La fenêtre du parent le dit dès l'affichage du code et pendant une coupure : « Un VPN est actif sur ce PC. Coupez-le si la connexion ne se fait pas. » Le message disparaît quand le VPN est coupé. La séance interrompue reprend si le VPN est coupé dans les 60 secondes.
+- La liaison directe est toujours essayée d'abord. Elle passe par la vraie carte réseau du PC, à côté du VPN, sans droits particuliers.
+- Sans liaison directe au bout de 4 secondes (2 pendant une reprise), les deux appareils passent par le serveur. Rien n'est affiché ni demandé.
+- Chaque appareil ouvre une liaison `/secours/<rôle>/<code>` avec un jeton reçu du serveur, renouvelé à chaque connexion. WebRTC y accède par une adresse locale de l'appareil : l'écran et les actions restent chiffrés de bout en bout.
+- Les paquets sont regroupés par 15 ms et précédés de leur taille. Au-delà de 256 Kio en attente, ils sont perdus, comme sur une liaison directe, et le débit baisse.
+- Quand Windows change de réseau, par exemple parce qu'un VPN est activé, le PC rouvre aussitôt sa liaison avec le serveur. Sans signe de vie du téléphone pendant 5 secondes, une nouvelle connexion remplace l'ancienne.
+- Avec un serveur ou une application plus anciens, seule la liaison directe est disponible.
 
 ## Réglages de l'aidant
 
@@ -114,8 +116,8 @@ Dépano pour Windows est un seul fichier, `Depano.exe`, sans installation. Le pa
 | Le même, puis « Non » | La séance continue |
 | Installation d'un logiciel | Après chaque « Oui » du parent, image revenue en moins de 2 secondes ; l'aidant termine seul |
 | Pare-feu : autorisation annulée | La liaison directe s'établit |
-| VPN activé pendant une séance, téléphone en réseau mobile, puis coupé dans les 60 secondes | Message sur le PC ; la séance reprend, sans nouveau code |
+| VPN activé pendant une séance, téléphone en réseau mobile, puis coupé | L'image se fige une dizaine de secondes, puis la séance reprend seule, sans nouveau code |
 | VPN activé, puis coupé, sur le même réseau | La séance continue |
-| VPN déjà actif avant la séance | Le message s'affiche avec le code |
+| VPN déjà actif avant la séance, téléphone en réseau mobile | La séance s'établit par le serveur |
 | « ARRÊTER » pendant la partie administrateur | Plus aucun programme Dépano actif, aucune touche enfoncée |
 | Dépano fermé | Aucun programme actif, service ou règle de pare-feu ajouté par Dépano |

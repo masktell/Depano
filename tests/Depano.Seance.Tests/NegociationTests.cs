@@ -9,7 +9,8 @@ public class NegociationTests
     private readonly CanalChiffre _telephone = new(Cle, cotePc: false);
     private readonly LiaisonReprenable _verifiee;
 
-    public NegociationTests() => _verifiee = new LiaisonReprenable(_liaison, Cle, cotePc: true);
+    public NegociationTests() => _verifiee = new LiaisonReprenable(_liaison, Cle, cotePc: true,
+        secours: new Uri("wss://depano.test/secours/pc/123456"));
 
     private void DonnerChiffre(string clair) =>
         _liaison.DonnerPair($$"""{"e":"c","d":"{{_telephone.Chiffrer(Encoding.UTF8.GetBytes(clair))}}"}""");
@@ -62,6 +63,26 @@ public class NegociationTests
         Assert.Equal(("u", "p"), (serveurs[0].Utilisateur, serveurs[0].MotDePasse));
         Assert.Equal(["turns:d:443"], serveurs[1].Urls);
         Assert.Null(serveurs[1].Utilisateur);
+    }
+
+    [Fact]
+    public async Task Secours_annonce_par_le_serveur()
+    {
+        var jeton = new string('a', 64);
+        _liaison.Donner("""{"t":"relais","iceServers":[],"secours":"JETON"}""".Replace("JETON", jeton));
+        Assert.Equal(new Secours(new Uri("wss://depano.test/secours/pc/123456"), jeton), Assert.IsType<Relais>(await Recevoir()).Secours);
+    }
+
+    /// <summary>Un serveur plus ancien ne propose pas de secours.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(""","secours":5""")]
+    [InlineData(""","secours":"a\r\nEntete: x" """)]
+    [InlineData(""","secours":"abc" """)]
+    public async Task Secours_absent_ou_illisible(string champ)
+    {
+        _liaison.Donner("""{"t":"relais","iceServers":[]""" + champ + "}");
+        Assert.Null(Assert.IsType<Relais>(await Recevoir()).Secours);
     }
 
     [Theory]

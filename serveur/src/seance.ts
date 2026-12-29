@@ -10,6 +10,9 @@ const ABSENCE_MAXIMUM_MS = 90_000;
 // Le téléphone envoie « ping » toutes les 10 secondes.
 const SILENCE_MAXIMUM_MS = 30_000;
 
+// Paquets regroupés par les appareils quand ils ne peuvent pas se joindre directement.
+const PAQUETS_MAXIMUM = 64 * 1024;
+
 const AUTRE_PARTI = 4003;
 const EXPIRE = 4004;
 const REFUSE = 4005;
@@ -17,8 +20,9 @@ const REFUSE = 4005;
 type Role = "pc" | "aidant";
 interface Etat { arrivees: number; verifiee?: Verifiee }
 /** `billets` contient des empreintes : un billet permet de revenir dans la salle. */
-interface Verifiee { limite: number; retours: number; billets: Record<Role, string> }
-interface Suivi { entree: number; parti: boolean }
+interface Verifiee { limite: number; retours: number; billets: Record<Role, string>; jetons?: Record<Role, string> }
+/** `secours` désigne le destinataire des paquets d'une liaison de secours. */
+interface Suivi { entree: number; parti: boolean; secours?: Role }
 
 /** Un code : relie un PC et un téléphone, et transmet leurs messages sans les interpréter. */
 export class Seance extends DurableObject<Env> {
@@ -37,14 +41,22 @@ export class Seance extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
-    const [, role, code] = new URL(request.url).pathname.split("/");
+    const chemin = new URL(request.url).pathname.split("/");
     const billet = request.headers.get("Depano-Billet");
+    if (chemin[1] === "secours") return this.secourir(chemin[2] as Role, billet ?? "");
+    const [, role, code] = chemin;
     if (billet !== null) return this.revenir(role as Role, billet);
     return role === "pc" ? this.entrerPc(code!) : this.entrerAidant();
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (this.suivi(ws).parti) return;
+    const destinataire = this.suivi(ws).secours;
+    if (destinataire) {
+      if (typeof message === "string" || message.byteLength > PAQUETS_MAXIMUM) ws.close(REFUSE, "Message refusé");
+      else for (const autre of this.secours(destinataire)) autre.send(message);
+      return;
+    }
     const role = this.role(ws);
     const m = lire(message);
     if (m?.t === "pair" && typeof m.m === "object" && m.m !== null) {
@@ -80,6 +92,21 @@ export class Seance extends DurableObject<Env> {
     await this.envoyerRelais();
     this.envoyer("pc", { t: "billet", b: billets.pc });
     this.envoyer("aidant", { t: "billet", b: billets.aidant });
+  }
+
+  /**
+   * Transporte les paquets de deux appareils qui ne se joignent pas directement, par exemple à travers un VPN.
+   * Ils restent chiffrés entre les deux appareils.
+   */
+  private async secourir(role: Role, jeton: string): Promise<Response> {
+    const recue = await empreinte(jeton);
+    const etat = await this.lireEtat();
+    if (etat?.verifiee?.jetons?.[role] !== recue) return new Response(null, { status: 404 });
+    for (const ws of this.secours(role)) ws.close(AUTRE_PARTI, "Remplacé");
+    const { 0: client, 1: serveur } = new WebSocketPair();
+    this.ctx.acceptWebSocket(serveur, [`secours-${role}`]);
+    serveur.serializeAttachment({ entree: Date.now(), parti: false, secours: role === "pc" ? "aidant" : "pc" } satisfies Suivi);
+    return new Response(null, { status: 101, webSocket: client });
   }
 
   private async revenir(role: Role, billet: string): Promise<Response> {
@@ -159,7 +186,7 @@ export class Seance extends DurableObject<Env> {
 
   /** Signale un départ une seule fois. Avant la vérification, le départ du PC termine tout. */
   private async partir(ws: WebSocket): Promise<void> {
-    if (this.suivi(ws).parti) return;
+    if (this.suivi(ws).parti || this.suivi(ws).secours) return;
     this.marquerParti(ws);
     const role = this.role(ws);
     const limite = (await this.lireEtat())?.verifiee?.limite;
@@ -180,9 +207,14 @@ export class Seance extends DurableObject<Env> {
   }
 
   private async envoyerRelais(): Promise<void> {
-    const message = { t: "relais", iceServers: await identifiantsRelais(this.env) };
-    this.envoyer("pc", message);
-    this.envoyer("aidant", message);
+    const iceServers = await identifiantsRelais(this.env);
+    const jetons = { pc: tirerBillet(), aidant: tirerBillet() };
+    const empreintes = { pc: await empreinte(jetons.pc), aidant: await empreinte(jetons.aidant) };
+    const etat = await this.lireEtat();
+    if (!etat?.verifiee) return;
+    await this.ctx.storage.put<Etat>("etat", { ...etat, verifiee: { ...etat.verifiee, jetons: empreintes } });
+    this.envoyer("pc", { t: "relais", iceServers, secours: jetons.pc });
+    this.envoyer("aidant", { t: "relais", iceServers, secours: jetons.aidant });
   }
 
   private envoyer(role: Role, message: unknown): void {
@@ -196,6 +228,8 @@ export class Seance extends DurableObject<Env> {
   private present = (role: Role) => this.ouverts(role).length > 0;
   private ouverts = (role: Role) =>
     this.ctx.getWebSockets(role).filter((ws) => ws.readyState === WebSocket.OPEN && !this.suivi(ws).parti);
+  private secours = (role: Role) =>
+    this.ctx.getWebSockets(`secours-${role}`).filter((ws) => ws.readyState === WebSocket.OPEN);
   private suivi = (ws: WebSocket) => ws.deserializeAttachment() as Suivi;
   private marquerParti = (ws: WebSocket) => ws.serializeAttachment({ ...this.suivi(ws), parti: true });
   private role = (ws: WebSocket) => this.ctx.getTags(ws)[0] as Role;

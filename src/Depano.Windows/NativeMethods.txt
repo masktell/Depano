@@ -20,4 +20,3 @@ MapVirtualKey
 EnumDisplayMonitors
 GetIfEntry2
 GetIpInterfaceEntry
-GetBestInterface

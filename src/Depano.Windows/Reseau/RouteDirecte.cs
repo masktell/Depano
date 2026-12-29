@@ -25,21 +25,15 @@ public static class RouteDirecte
     }
 
     /// <summary>
-    /// Vrai si Internet passe par un VPN. Il peut bloquer l'IPv6, indispensable quand le téléphone est en
-    /// réseau mobile.
+    /// Adresse de ce PC qu'une prise attachée à la vraie carte peut joindre : Windows lui refuse 127.0.0.1.
     /// </summary>
-    public static bool VpnActif()
-    {
-        var cartes = Lister();
-        return EstVpn(CarteVersInternet(cartes), cartes);
-    }
+    public static IPAddress AdresseLocale() =>
+        Choisir(Lister()) is { IndexV4: > 0 } carte && AdresseV4(carte.IndexV4) is { } adresse ? adresse : IPAddress.Loopback;
 
-    internal static bool EstVpn(CarteReseau? sortie, IReadOnlyList<CarteReseau> cartes) =>
-        sortie is { Materielle: false } && Choisir(cartes) is not null;
-
-    /// <summary>Demande la route à Windows, sans rien envoyer.</summary>
-    private static CarteReseau? CarteVersInternet(IReadOnlyList<CarteReseau> cartes) =>
-        PInvoke.GetBestInterface(0x01010101, out var index) == 0 ? cartes.FirstOrDefault(c => c.IndexV4 == (int)index) : null;
+    private static IPAddress? AdresseV4(int index) => NetworkInterface.GetAllNetworkInterfaces()
+        .Where(c => c.OperationalStatus == OperationalStatus.Up && c.Supports(NetworkInterfaceComponent.IPv4))
+        .Select(c => c.GetIPProperties()).FirstOrDefault(p => p.GetIPv4Properties()?.Index == index)?
+        .UnicastAddresses.Select(a => a.Address).FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
 
     internal static CarteReseau? Choisir(IEnumerable<CarteReseau> cartes) =>
         cartes.Where(c => c is { Materielle: true, Passerelle: true }).MinBy(c => c.Priorite);

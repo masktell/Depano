@@ -30,7 +30,10 @@ data object Retablie : MessageRecu
 data object DemanderRelais : MessageRecu
 
 /** Donné en clair par le serveur, seul message à ne pas venir du PC. */
-data class Relais(val serveurs: List<ServeurIce>) : MessageRecu
+data class Relais(val serveurs: List<ServeurIce>, val secours: Secours? = null) : MessageRecu
+
+/** Liaison par le serveur, pour deux appareils qui ne se joignent pas directement. */
+data class Secours(val adresse: String, val jeton: String)
 
 data class ServeurIce(val urls: List<String>, val utilisateur: String?, val motDePasse: String?)
 

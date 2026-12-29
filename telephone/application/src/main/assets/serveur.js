@@ -37,6 +37,7 @@ var ARRIVEES_MAXIMUM = 10;
 var TAILLE_MAXIMUM = 16 * 1024;
 var ABSENCE_MAXIMUM_MS = 9e4;
 var SILENCE_MAXIMUM_MS = 3e4;
+var PAQUETS_MAXIMUM = 64 * 1024;
 var AUTRE_PARTI = 4003;
 var EXPIRE = 4004;
 var REFUSE = 4005;
@@ -56,13 +57,21 @@ var Seance = class extends DurableObject {
     return true;
   }
   async fetch(request) {
-    const [, role, code] = new URL(request.url).pathname.split("/");
+    const chemin = new URL(request.url).pathname.split("/");
     const billet = request.headers.get("Depano-Billet");
+    if (chemin[1] === "secours") return this.secourir(chemin[2], billet ?? "");
+    const [, role, code] = chemin;
     if (billet !== null) return this.revenir(role, billet);
     return role === "pc" ? this.entrerPc(code) : this.entrerAidant();
   }
   async webSocketMessage(ws, message) {
     if (this.suivi(ws).parti) return;
+    const destinataire = this.suivi(ws).secours;
+    if (destinataire) {
+      if (typeof message === "string" || message.byteLength > PAQUETS_MAXIMUM) ws.close(REFUSE, "Message refus\xE9");
+      else for (const autre of this.secours(destinataire)) autre.send(message);
+      return;
+    }
     const role = this.role(ws);
     const m = lire(message);
     if (m?.t === "pair" && typeof m.m === "object" && m.m !== null) {
@@ -95,6 +104,20 @@ var Seance = class extends DurableObject {
     await this.envoyerRelais();
     this.envoyer("pc", { t: "billet", b: billets.pc });
     this.envoyer("aidant", { t: "billet", b: billets.aidant });
+  }
+  /**
+   * Transporte les paquets de deux appareils qui ne se joignent pas directement, par exemple à travers un VPN.
+   * Ils restent chiffrés entre les deux appareils.
+   */
+  async secourir(role, jeton) {
+    const recue = await empreinte(jeton);
+    const etat = await this.lireEtat();
+    if (etat?.verifiee?.jetons?.[role] !== recue) return new Response(null, { status: 404 });
+    for (const ws of this.secours(role)) ws.close(AUTRE_PARTI, "Remplac\xE9");
+    const { 0: client, 1: serveur } = new WebSocketPair();
+    this.ctx.acceptWebSocket(serveur, [`secours-${role}`]);
+    serveur.serializeAttachment({ entree: Date.now(), parti: false, secours: role === "pc" ? "aidant" : "pc" });
+    return new Response(null, { status: 101, webSocket: client });
   }
   async revenir(role, billet) {
     const recue = await empreinte(billet);
@@ -163,7 +186,7 @@ var Seance = class extends DurableObject {
   }
   /** Signale un départ une seule fois. Avant la vérification, le départ du PC termine tout. */
   async partir(ws) {
-    if (this.suivi(ws).parti) return;
+    if (this.suivi(ws).parti || this.suivi(ws).secours) return;
     this.marquerParti(ws);
     const role = this.role(ws);
     const limite = (await this.lireEtat())?.verifiee?.limite;
@@ -182,9 +205,14 @@ var Seance = class extends DurableObject {
     await this.ctx.storage.deleteAll();
   }
   async envoyerRelais() {
-    const message = { t: "relais", iceServers: await identifiantsRelais(this.env) };
-    this.envoyer("pc", message);
-    this.envoyer("aidant", message);
+    const iceServers = await identifiantsRelais(this.env);
+    const jetons = { pc: tirerBillet(), aidant: tirerBillet() };
+    const empreintes = { pc: await empreinte(jetons.pc), aidant: await empreinte(jetons.aidant) };
+    const etat = await this.lireEtat();
+    if (!etat?.verifiee) return;
+    await this.ctx.storage.put("etat", { ...etat, verifiee: { ...etat.verifiee, jetons: empreintes } });
+    this.envoyer("pc", { t: "relais", iceServers, secours: jetons.pc });
+    this.envoyer("aidant", { t: "relais", iceServers, secours: jetons.aidant });
   }
   envoyer(role, message) {
     this.transmettre(role, JSON.stringify(message));
@@ -194,6 +222,7 @@ var Seance = class extends DurableObject {
   }
   present = /* @__PURE__ */ __name((role) => this.ouverts(role).length > 0, "present");
   ouverts = /* @__PURE__ */ __name((role) => this.ctx.getWebSockets(role).filter((ws) => ws.readyState === WebSocket.OPEN && !this.suivi(ws).parti), "ouverts");
+  secours = /* @__PURE__ */ __name((role) => this.ctx.getWebSockets(`secours-${role}`).filter((ws) => ws.readyState === WebSocket.OPEN), "secours");
   suivi = /* @__PURE__ */ __name((ws) => ws.deserializeAttachment(), "suivi");
   marquerParti = /* @__PURE__ */ __name((ws) => ws.serializeAttachment({ ...this.suivi(ws), parti: true }), "marquerParti");
   role = /* @__PURE__ */ __name((ws) => this.ctx.getTags(ws)[0], "role");
@@ -219,11 +248,11 @@ var refus = /* @__PURE__ */ __name((status) => new Response(null, { status }), "
 var index_default = {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    const [, role, code] = /^\/(pc|aidant)\/(\d{6})$/.exec(pathname) ?? [];
+    const [, secours, role, code] = /^\/(secours\/)?(pc|aidant)\/(\d{6})$/.exec(pathname) ?? [];
     if (pathname !== "/pc" && !code) return refus(404);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return refus(426);
     const ip = request.headers.get("CF-Connecting-IP") ?? "inconnue";
-    if (!(await env.LIMITE_IP.limit({ key: reseau(ip) })).success) return refus(429);
+    if (!(await env.LIMITE_IP.limit({ key: (secours ?? "") + reseau(ip) })).success) return refus(429);
     if (role === "pc" && !request.headers.has("Depano-Billet")) return refus(404);
     if (code) return seance(env, code).fetch(request);
     for (let i = 0; i < TIRAGES_MAXIMUM; i++) {

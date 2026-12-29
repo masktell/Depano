@@ -28,7 +28,10 @@ public sealed record Retablie : MessageRecu;
 public sealed record DemanderRelais : MessageRecu;
 
 /// <summary>Donné en clair par le serveur, seul message à ne pas venir de l'autre appareil.</summary>
-public sealed record Relais(IReadOnlyList<ServeurIce> Serveurs) : MessageRecu;
+public sealed record Relais(IReadOnlyList<ServeurIce> Serveurs, Secours? Secours = null) : MessageRecu;
+
+/// <summary>Liaison par le serveur, pour deux appareils qui ne se joignent pas directement. Adresse ws:// ou wss://.</summary>
+public sealed record Secours(Uri Adresse, string Jeton);
 
 public sealed record ServeurIce(string[] Urls, string? Utilisateur, string? MotDePasse);
 

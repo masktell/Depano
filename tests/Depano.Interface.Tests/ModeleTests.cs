@@ -74,30 +74,6 @@ public class ModeleTests
     }
 
     [Fact]
-    public void Vpn_actif()
-    {
-        const string texte = "Un VPN est actif sur ce PC. Coupez-le si la connexion ne se fait pas.";
-        _modele.Vpn = true;
-        Assert.Null(_modele.Avertissement);
-        Recevoir(Etape.Code, "482915", 300);
-        Assert.Equal(texte, _modele.Avertissement);
-        var changements = new List<string?>();
-        _modele.PropertyChanged += (_, e) => changements.Add(e.PropertyName);
-        _modele.Vpn = false;
-        Assert.Null(_modele.Avertissement);
-        Assert.Contains(nameof(Modele.Avertissement), changements);
-        _modele.Vpn = true;
-        Recevoir(Etape.EnCours);
-        Assert.Null(_modele.Avertissement);
-        Recevoir(Etape.Reconnexion);
-        Assert.Equal(texte, _modele.Avertissement);
-        Recevoir(Etape.Fin, motif: MotifArret.ConnexionImpossible);
-        Assert.Equal(texte, _modele.Avertissement);
-        Recevoir(Etape.Fin, motif: MotifArret.ArreteeParLAidant);
-        Assert.Null(_modele.Avertissement);
-    }
-
-    [Fact]
     public void Code_affiche()
     {
         var changements = new List<string?>();

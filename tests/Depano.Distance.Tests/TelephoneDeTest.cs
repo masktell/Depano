@@ -13,6 +13,8 @@ internal sealed class TelephoneDeTest : IAsyncDisposable
     private readonly Func<string, string> _modifierReponse;
     private readonly CancellationTokenSource _arret = new();
     private volatile Connexion? _connexion;
+    private Secours? _secours;
+    private TunnelSecours? _tunnel;
 
     public TelephoneDeTest(ILiaisonPair liaison, Func<string, string>? modifierReponse = null)
     {
@@ -27,6 +29,9 @@ internal sealed class TelephoneDeTest : IAsyncDisposable
     public ConcurrentQueue<int> Offres { get; } = new();
     public string Offre { get; private set; } = "";
     public bool FinRecue { get; private set; }
+
+    /// <summary>Passe par le serveur sans attendre l'échec de la liaison directe.</summary>
+    public bool SecoursImmediat { get; set; }
 
     /// <summary>Reçoit les offres sans y répondre.</summary>
     public bool Sourd { get; set; }
@@ -52,6 +57,7 @@ internal sealed class TelephoneDeTest : IAsyncDisposable
     {
         await _arret.CancelAsync();
         _connexion?.Pair.Dispose();
+        if (_tunnel is not null) await _tunnel.DisposeAsync();
     }
 
     private Connexion Creer(int numero)
@@ -71,12 +77,23 @@ internal sealed class TelephoneDeTest : IAsyncDisposable
         return new Connexion(numero, pair, ouverture);
     }
 
+    private async Task Secourir(RTCPeerConnection pair)
+    {
+        if (_tunnel is not null) await _tunnel.DisposeAsync();
+        _tunnel = new TunnelSecours(_secours!);
+        await _tunnel.Pret;
+        pair.addIceCandidate(new RTCIceCandidateInit { candidate = _tunnel.Candidat, sdpMid = "0" });
+    }
+
     private async Task Negocier()
     {
         while (await _liaison.Recevoir(_arret.Token) is { } message)
         {
             switch (message)
             {
+                case Relais r:
+                    _secours = r.Secours;
+                    break;
                 case Offre o:
                     Offre = o.Sdp;
                     Offres.Enqueue(o.Numero);
@@ -88,6 +105,7 @@ internal sealed class TelephoneDeTest : IAsyncDisposable
                     await connexion.Pair.setLocalDescription(reponse);
                     _connexion = connexion;
                     await _liaison.Envoyer(new Reponse(_modifierReponse(reponse.sdp), o.Numero), default);
+                    if (SecoursImmediat) await Secourir(connexion.Pair);
                     break;
                 case Candidat c when c.Numero == _connexion?.Numero:
                     _connexion.Pair.addIceCandidate(new RTCIceCandidateInit
