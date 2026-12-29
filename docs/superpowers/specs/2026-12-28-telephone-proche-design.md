@@ -31,7 +31,7 @@ Les trois étapes, Appeler, Dicter et Accepter, restent affichées en haut. Si l
 
 Dans Dépano S, l'image du téléphone aidé occupe tout l'écran, sans bouton en dessous : son clavier et l'arrêt de l'aide se touchent dans l'image. S'il se commande par gestes, Récents, Accueil et Retour sont posés en bas.
 
-Quand une version plus récente est publiée, un bandeau orange l'annonce en haut de l'écran, hors d'une aide. Il ouvre une page pour télécharger. Un second bouton, **L'installation a été refusée**, mène à Play Protect et, sur Samsung depuis Android 14, au Bloqueur automatique, puis au nouveau téléchargement. Une mise à jour remet le blocage des paramètres restreints. À la première ouverture de la nouvelle version, Dépano C propose de remettre ces protections.
+Quand une version plus récente est publiée, un bandeau orange l'annonce en haut de l'écran, hors d'une aide. Il ouvre une page pour télécharger. Un second bouton, **L'installation a été refusée**, mène à Play Protect et, sur Samsung depuis Android 14, au Bloqueur automatique, puis au nouveau téléchargement. Sous Android 14, une mise à jour remet le blocage des paramètres restreints ; sous Android 17, elle garde l'autorisation. À la première ouverture de la nouvelle version, Dépano C propose de remettre ces protections.
 
 Le service d'accessibilité n'agit que sur les actions reçues pendant une séance acceptée. Il ne lit le contenu que du champ où l'aidant écrit.
 

@@ -114,24 +114,34 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun parametres(page: PageParametres): Intent {
-        val application = Uri.parse("package:$packageName")
-        return when (page) {
-            PageParametres.ACCESSIBILITE -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-            PageParametres.FICHE -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, application)
-            PageParametres.APPLICATIONS -> Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
-            PageParametres.SOURCES -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-            PageParametres.BLOQUEUR -> Intent().setClassName("com.samsung.android.rampart", "com.samsung.android.rampart.ui.PhoneMainSettingAliasActivity")
-            PageParametres.PLAY_PROTECT -> Intent("com.google.android.gms.settings.VERIFY_APPS_SETTINGS")
+    /** Adresses de la page, de la plus précise à la plus générale : elles changent avec la version du téléphone. */
+    private fun parametres(page: PageParametres): List<Intent> = when (page) {
+        PageParametres.ACCESSIBILITE -> listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        PageParametres.FICHE -> listOf(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        PageParametres.APPLICATIONS -> listOf(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
+        PageParametres.SOURCES -> listOf(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES))
+        PageParametres.BLOQUEUR -> listOf(
+            Intent("$BLOQUEUR.action.MAIN_SETTING_ACTIVITY").setPackage(BLOQUEUR),
+            Intent().setClassName(BLOQUEUR, "$BLOQUEUR.ui.PhoneMainSettingAliasActivity"),
+        )
+        PageParametres.PLAY_PROTECT -> listOf(Intent("com.google.android.gms.settings.VERIFY_APPS_SETTINGS"))
+    } + Intent(Settings.ACTION_SECURITY_SETTINGS)
+
+    private fun ouvrirParametres(page: PageParametres) {
+        parametres(page).any {
+            try {
+                startActivity(it)
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
         }
     }
 
-    private fun ouvrirParametres(page: PageParametres) = try {
-        startActivity(parametres(page))
-    } catch (_: ActivityNotFoundException) {
-        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-    } catch (_: SecurityException) {
-        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+    private companion object {
+        const val BLOQUEUR = "com.samsung.android.rampart"
     }
 
     private fun demanderPartage() {

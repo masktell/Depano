@@ -38,7 +38,7 @@ Pour permettre à l'aidant de toucher l'écran, les boutons de Dépano C ouvrent
 
 À l'ouverture, chaque programme cherche s'il existe une version plus récente. Si c'est le cas, un bandeau orange s'affiche en haut, avec un bouton **Télécharger**. Les réglages et le mot de passe sont gardés.
 
-- **Dépano C sur Android** télécharge la nouvelle version. Si l'installation est refusée, et seulement dans ce cas, le bouton **L'installation a été refusée** mène aux protections à couper. À sa première ouverture, la nouvelle version propose de les remettre. Le téléphone bloque de nouveau les paramètres restreints : l'activation est à refaire à la prochaine aide.
+- **Dépano C sur Android** télécharge la nouvelle version. Si l'installation est refusée, et seulement dans ce cas, le bouton **L'installation a été refusée** mène aux protections à couper. À sa première ouverture, la nouvelle version propose de les remettre. Selon le téléphone, les paramètres restreints sont de nouveau bloqués : l'activation est alors à refaire à la prochaine aide.
 - **Dépano C sur PC** : lancez le nouveau fichier à la place de l'ancien.
 
 ## Où en est le projet
