@@ -18,7 +18,6 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
 import depano.aide.Action
 import depano.aide.BoutonSysteme
@@ -39,6 +38,7 @@ class ServiceToucher : AccessibilityService() {
     private val attente = ArrayDeque<GesteTactile>()
     private var enCours = false
     private var bandeau: View? = null
+    private var place = Place()
 
     override fun onServiceConnected() {
         // Écrit aussi dans les mots de passe, que l'accessibilité ne sait pas relire.
@@ -172,20 +172,30 @@ class ServiceToucher : AccessibilityService() {
         })
     }
 
-    /** Rappelle l'aide en cours par-dessus les autres applications, avec de quoi l'arrêter. */
+    /** Rappelle l'aide en cours par-dessus les autres applications, avec de quoi l'arrêter. Se déplace au doigt. */
     fun montrerBandeau(etat: Etat, arreter: () -> Unit) {
         retirerBandeau()
-        if (!etat.enSeance) return
+        if (!etat.enSeance) {
+            place = Place()
+            return
+        }
         val points = resources.displayMetrics.density
         fun dp(valeur: Int) = (valeur * points).toInt()
-        val vue = LinearLayout(this).apply {
+        val vue = BandeauGlissant(this) { place = it }.apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(4), dp(6), dp(4))
+            setPadding(dp(12), dp(4), dp(6), dp(4))
             background = GradientDrawable().apply {
                 cornerRadius = 28 * points
                 setColor(Color.rgb(0x0E, 0x17, 0x28))
                 setStroke(dp(2), Color.rgb(0x6F, 0xE3, 0xA5))
             }
+            addView(TextView(context).apply {
+                text = "⋮⋮"
+                textSize = 20f
+                setTextColor(Color.rgb(0x8F, 0xA3, 0xBF))
+                setPadding(0, 0, dp(8), 0)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
             addView(TextView(context).apply {
                 text = if (etat == Etat.Reconnexion) "Reconnexion…" else "Aide en cours"
                 textSize = 16f
@@ -209,7 +219,11 @@ class ServiceToucher : AccessibilityService() {
             WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
-            ).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL },
+            ).apply {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                x = place.x
+                y = place.y
+            },
         )
         bandeau = vue
     }
