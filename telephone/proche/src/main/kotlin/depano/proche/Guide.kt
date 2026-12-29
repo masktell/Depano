@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.sp
 /** Réglages du téléphone avant une aide, mise à jour de Dépano C, remise des protections. Les gestes sont dans le guide à imprimer. */
 enum class EtapeGuide {
     ACTIVER, BILAN, DEBLOQUER, RECOMMENCER, TERMINE,
-    COUPER_PLAY_PROTECT, METTRE_A_JOUR, REMETTRE, REMIS;
+    METTRE_A_JOUR, REFUSEE, REMETTRE, REMIS;
 
     /** Étape à montrer quand le proche revient des Paramètres. */
     fun auRetour(active: Boolean) = when {
@@ -26,7 +26,7 @@ enum class EtapeGuide {
     }
 
     /** Mise à jour et protections. */
-    private val horsAide get() = this >= COUPER_PLAY_PROTECT
+    private val horsAide get() = this >= METTRE_A_JOUR
 
     /** Rang parmi [ETAPES], ou null hors de la préparation d'une aide. */
     val avancement get() = if (horsAide) null else 1
@@ -75,14 +75,17 @@ fun EcranGuide(
             Phrase("C'est prêt !", 30, FontWeight.Bold)
             GrandBouton("Obtenir un code", continuer)
         }
-        EtapeGuide.COUPER_PLAY_PROTECT -> {
-            Phrase("Avant la mise à jour", 26, FontWeight.Bold)
-            GrandBouton(Noms.COUPER_PLAY_PROTECT, { ouvrir(PageParametres.PLAY_PROTECT) })
-            Secondaire("C'est fait") { changer(EtapeGuide.METTRE_A_JOUR) }
-        }
         EtapeGuide.METTRE_A_JOUR -> {
             Phrase("Mettre à jour Dépano C", 26, FontWeight.Bold)
+            GrandBouton(Noms.MISE_A_JOUR, telecharger)
+            Secondaire("L'installation a été refusée") { changer(EtapeGuide.REFUSEE) }
+        }
+        EtapeGuide.REFUSEE -> {
+            Phrase("L'installation a été refusée", 26, FontWeight.Bold)
+            Phrase("1. Coupez la protection qui bloque")
+            Secondaire(Noms.COUPER_PLAY_PROTECT) { ouvrir(PageParametres.PLAY_PROTECT) }
             if (reperes.bloqueur) Secondaire(Noms.COUPER_BLOQUEUR) { ouvrir(PageParametres.BLOQUEUR) }
+            Phrase("2. Recommencez")
             GrandBouton(Noms.MISE_A_JOUR, telecharger)
         }
         EtapeGuide.REMETTRE -> {
@@ -98,7 +101,7 @@ fun EcranGuide(
         }
     }
     when (etape) {
-        EtapeGuide.COUPER_PLAY_PROTECT, EtapeGuide.METTRE_A_JOUR, EtapeGuide.REMETTRE -> TextButton({ changer(null) }) { Text("Plus tard", fontSize = 18.sp) }
+        EtapeGuide.METTRE_A_JOUR, EtapeGuide.REFUSEE, EtapeGuide.REMETTRE -> TextButton({ changer(null) }) { Text("Plus tard", fontSize = 18.sp) }
         else -> Unit
     }
 }

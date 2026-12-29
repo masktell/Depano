@@ -25,9 +25,11 @@ Les applications ne viennent pas du Play Store : le téléphone demande donc con
 3. Le téléphone dit qu'il ne peut pas installer d'applications inconnues. Appuyez sur **Paramètres**, puis sur l'interrupteur, puis revenez en arrière.
 4. Appuyez sur **Installer**.
 
-Si l'installation est bloquée, une protection du téléphone la refuse. Coupez-la le temps de l'installation, puis remettez-la :
+Si Play Protect propose d'analyser l'application, appuyez sur **Analyser l'appli**, puis sur **Installer**. Il n'y a rien à couper.
 
-- **« Application bloquée pour protéger votre appareil »** : ouvrez le **Play Store**, appuyez sur votre photo, puis sur **Play Protect**, puis sur la roue dentée, et désactivez l'analyse.
+**Seulement si l'installation est refusée**, coupez la protection qui bloque, installez, puis remettez-la :
+
+- **Play Protect** : ouvrez le **Play Store**, appuyez sur votre photo, puis sur **Play Protect**, puis sur la roue dentée. Coupez l'analyse et choisissez **Suspendre** : elle se réactive seule le lendemain. Le téléphone demande votre code ou votre empreinte.
 - **Sur un téléphone Samsung** : ouvrez **Paramètres**, puis **Sécurité et confidentialité**, puis **Bloqueur automatique**, et désactivez-le.
 
 Pour permettre à l'aidant de toucher l'écran, les boutons de Dépano C ouvrent chaque réglage au bon endroit, selon le téléphone. Elle coupe cet accès à la fin de chaque aide. Son bouton **Réactivation des protections** mène à ce qui a été coupé pendant l'installation.
@@ -36,7 +38,7 @@ Pour permettre à l'aidant de toucher l'écran, les boutons de Dépano C ouvrent
 
 À l'ouverture, chaque programme cherche s'il existe une version plus récente. Si c'est le cas, un bandeau orange s'affiche en haut, avec un bouton **Télécharger**. Les réglages et le mot de passe sont gardés.
 
-- **Dépano C sur Android** ouvre d'abord Play Protect, à couper le temps de l'installation, puis télécharge la nouvelle version. À sa première ouverture, elle propose de remettre les protections.
+- **Dépano C sur Android** télécharge la nouvelle version. Si l'installation est refusée, et seulement dans ce cas, le bouton **L'installation a été refusée** mène aux protections à couper. À sa première ouverture, la nouvelle version propose de les remettre. Le téléphone bloque de nouveau les paramètres restreints : l'activation est à refaire à la prochaine aide.
 - **Dépano C sur PC** : lancez le nouveau fichier à la place de l'ancien.
 
 ## Où en est le projet

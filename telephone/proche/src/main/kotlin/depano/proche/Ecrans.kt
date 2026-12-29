@@ -225,4 +225,4 @@ internal fun BoutonSecondaire(texte: String, action: () -> Unit, modifier: Modif
     action, modifier.fillMaxWidth().heightIn(min = 52.dp), libre,
     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-) { Text(texte, fontSize = taille.sp) }
+) { Text(texte, fontSize = taille.sp, textAlign = TextAlign.Center) }

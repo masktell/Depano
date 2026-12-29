@@ -38,7 +38,7 @@ class GuideTest {
 
     @Test
     fun les_pages_de_protection_restent_affichees_au_retour() {
-        for (etape in listOf(EtapeGuide.COUPER_PLAY_PROTECT, EtapeGuide.METTRE_A_JOUR, EtapeGuide.REMETTRE, EtapeGuide.REMIS)) for (active in listOf(true, false)) assertEquals(etape, etape.auRetour(active))
+        for (etape in listOf(EtapeGuide.METTRE_A_JOUR, EtapeGuide.REFUSEE, EtapeGuide.REMETTRE, EtapeGuide.REMIS)) for (active in listOf(true, false)) assertEquals(etape, etape.auRetour(active))
     }
 
     @Test
@@ -47,6 +47,6 @@ class GuideTest {
     @Test
     fun avancement_du_guide() {
         assertEquals(1, EtapeGuide.ACTIVER.avancement)
-        for (e in listOf(EtapeGuide.COUPER_PLAY_PROTECT, EtapeGuide.METTRE_A_JOUR, EtapeGuide.REMETTRE, EtapeGuide.REMIS)) assertEquals(null, e.avancement)
+        for (e in listOf(EtapeGuide.METTRE_A_JOUR, EtapeGuide.REFUSEE, EtapeGuide.REMETTRE, EtapeGuide.REMIS)) assertEquals(null, e.avancement)
     }
 }

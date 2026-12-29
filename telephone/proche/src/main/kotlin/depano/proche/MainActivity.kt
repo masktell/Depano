@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
                             code = { if (tactile == null) guide = EtapeGuide.ACTIVER else assistance.demanderCode() }, accepter = ::demanderPartage, refuser = assistance::refuser,
                             arreter = assistance::arreter, reglages = { reglages = true },
                             preparer = { guide = EtapeGuide.ACTIVER },
-                            mettreAJour = { guide = EtapeGuide.COUPER_PLAY_PROTECT },
+                            mettreAJour = { guide = EtapeGuide.METTRE_A_JOUR },
                             remettre = {
                                 ServiceToucher.actif.value?.disableSelf()
                                 guide = EtapeGuide.REMETTRE
