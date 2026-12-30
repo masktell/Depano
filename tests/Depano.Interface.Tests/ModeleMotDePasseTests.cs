@@ -48,7 +48,7 @@ public class ModeleMotDePasseTests
         var m = Creer(changement: true);
         await m.Enregistrer("depano.test", "correct cheval", "correct cheval", verifie: true);
         Assert.Equal([(new Uri("wss://depano.test"), "correct cheval")], _enregistres);
-        Assert.Equal((0, "Windows a refusé l'enregistrement. Réessayez."), (_termines, m.Erreur));
+        Assert.Equal((0, "L'enregistrement a échoué. Réessayez."), (_termines, m.Erreur));
     }
 
     [Fact]

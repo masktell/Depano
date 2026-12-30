@@ -1,5 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
+    <RuntimeIdentifier />
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Depano.Distance.Tests" />
   </ItemGroup>
@@ -10,7 +17,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Depano.Seance\Depano.Seance.csproj" />
-    <ProjectReference Include="..\Depano.Windows\Depano.Windows.csproj" />
+    <ProjectReference Include="..\Depano.Windows\Depano.Windows.csproj" Condition="'$(TargetFramework)' != 'net10.0'" />
+    <ProjectReference Include="..\Depano.Linux\Depano.Linux.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
   </ItemGroup>
 
   <ItemGroup>

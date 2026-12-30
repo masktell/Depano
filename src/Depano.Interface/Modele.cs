@@ -9,6 +9,7 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
     private EtatInterface? _etat;
     private ModeleMotDePasse? _motDePasse;
     private MiseAJour? _miseAJour;
+    private bool _attenteBureau;
     private long _recuA;
     private long _demandeA;
 
@@ -44,7 +45,19 @@ public sealed class Modele(TimeProvider horloge) : INotifyPropertyChanged
     public bool PeutAccepter => ResteLecture == 0;
     public string BoutonAccepter => ResteLecture is > 0 and var reste ? $"Oui, accepter ({reste})" : "Oui, accepter";
 
-    public string Bandeau => _etat?.Etape == Etape.Reconnexion ? "Reconnexion…" : "Aide en cours";
+    /// <summary>Le bureau Linux demande à son tour l'accord du parent, dans sa propre fenêtre.</summary>
+    public bool AttenteBureau
+    {
+        get => _attenteBureau;
+        set
+        {
+            _attenteBureau = value;
+            Change(nameof(AttenteBureau));
+            Change(nameof(Bandeau));
+        }
+    }
+
+    public string Bandeau => _attenteBureau ? "Autorisez l'interaction, puis cliquez sur Partager" : _etat?.Etape == Etape.Reconnexion ? "Reconnexion…" : "Aide en cours";
 
     /// <summary>Bouton placé sous le message. Null s'il n'y a rien à faire.</summary>
     public string? Bouton => _etat switch

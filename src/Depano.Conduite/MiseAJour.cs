@@ -8,7 +8,10 @@ public sealed partial record MiseAJour(Version Numero, Uri Adresse)
 {
     private const string Publications = "https://api.github.com/repos/masktell/Depano/releases/latest";
     private const string Fichiers = "https://github.com/masktell/Depano/releases/download/";
-    private const string Programme = "Depano-C.exe";
+
+    /// <summary>Sous Linux, un programme installé se met à jour par le paquet, un fichier isolé par un autre fichier.</summary>
+    private static string Programme => !OperatingSystem.IsLinux() ? "Depano-C.exe"
+        : Environment.ProcessPath?.StartsWith("/usr/", StringComparison.Ordinal) == true ? "Depano-C-Linux.deb" : "Depano-C-Linux";
 
     /// <summary>Cherche la dernière version publiée. Null s'il n'y a rien de nouveau ou pas de réponse.</summary>
     public static async Task<MiseAJour?> Chercher(Version actuelle, HttpMessageHandler? reseau = null)

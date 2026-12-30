@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Depano.Linux.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Depano.Commun\Depano.Commun.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="natif\libdepanovp8.so" Condition="Exists('natif\libdepanovp8.so')" Link="libdepanovp8.so" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

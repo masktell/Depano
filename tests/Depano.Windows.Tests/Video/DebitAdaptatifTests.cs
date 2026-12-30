@@ -1,3 +1,4 @@
+using Depano.Commun;
 using Depano.Windows.Video;
 
 namespace Depano.Windows.Tests.Video;

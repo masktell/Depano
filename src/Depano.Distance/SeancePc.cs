@@ -1,13 +1,10 @@
+using Depano.Commun;
+using Depano.Systeme;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Nodes;
 using Depano.Seance;
-using Depano.Windows.Bureau;
-using Depano.Windows.Capture;
-using Depano.Windows.Entrees;
-using Depano.Windows.Reseau;
-using Depano.Windows.Video;
 using SIPSorcery.Net;
 using SIPSorceryMedia.Abstractions;
 
@@ -172,11 +169,11 @@ internal sealed class SeancePc
         });
         if (pair.GetRtpChannel() is { } canal)
         {
-            RouteDirecte.Attacher(canal.RtpSocket);
+            Plateforme.Attacher(canal.RtpSocket);
             canal.OnStunMessageReceived += (_, _, _) => SigneDeVie();
         }
-        pair.addTrack(new MediaStreamTrack(new VideoFormat(VideoCodecsEnum.H264, 102, 90_000,
-            "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"), MediaStreamStatusEnum.SendOnly));
+        pair.addTrack(new MediaStreamTrack(new VideoFormat(Enum.Parse<VideoCodecsEnum>(Plateforme.Codec), 102, 90_000,
+            Plateforme.ParametresCodec), MediaStreamStatusEnum.SendOnly));
         pair.OnKeyFrameRequested += _ => _video.DemanderImageCle();
         pair.OnReceiveReport += LireRapport;
         pair.onconnectionstatechange += SuivreConnexion;
@@ -406,7 +403,7 @@ internal sealed class SeancePc
 
     private void Agir(CancellationToken arret)
     {
-        using var bureau = new BureauActif();
+        using var bureau = Plateforme.SuivreBureau();
         bureau.Suivre();
         var injecteur = new Injecteur(_sortie);
         try

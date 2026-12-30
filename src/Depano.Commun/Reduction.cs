@@ -1,6 +1,4 @@
-using Depano.Windows.Capture;
-
-namespace Depano.Windows.Video;
+namespace Depano.Commun;
 
 public static class Reduction
 {

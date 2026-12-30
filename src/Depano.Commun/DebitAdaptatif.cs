@@ -1,4 +1,4 @@
-namespace Depano.Windows.Video;
+namespace Depano.Commun;
 
 /// <summary>
 /// Choisit le débit selon les rapports du téléphone. La cadence baisse avant la résolution :

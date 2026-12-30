@@ -2,9 +2,9 @@
 
 # Dépano
 
-Dépano permet de dépanner le PC Windows ou le téléphone Android de ses parents depuis son propre téléphone Android : on voit leur écran et on agit à leur place, pendant qu'ils sont au téléphone.
+Dépano permet de dépanner le PC Windows ou Linux, ou le téléphone Android, de ses parents depuis son propre téléphone Android : on voit leur écran et on agit à leur place, pendant qu'ils sont au téléphone.
 
-Le parent ouvre **Dépano C** : sur PC, un simple fichier à lancer, sans installation ; sur téléphone, une application. Il dicte un code à 6 chiffres, puis accepte. C'est tout ce qu'il a à faire. L'aidant utilise **Dépano S** sur son téléphone.
+Le parent ouvre **Dépano C** : sur un PC Windows, un simple fichier à lancer, sans installation ; sur un PC Linux ou un téléphone, une application. Il dicte un code à 6 chiffres, puis accepte. C'est tout ce qu'il a à faire. L'aidant utilise **Dépano S** sur son téléphone.
 
 ## Télécharger
 
@@ -12,6 +12,7 @@ Le parent ouvre **Dépano C** : sur PC, un simple fichier à lancer, sans instal
 |---|---|---|
 | L'aidant | Téléphone Android | [**Depano-S.apk**](https://github.com/masktell/Depano/releases/latest/download/Depano-S.apk) |
 | La personne aidée | PC Windows | [**Depano-C.exe**](https://github.com/masktell/Depano/releases/latest/download/Depano-C.exe) |
+| La personne aidée | PC Linux : Ubuntu 24.04, Debian 12 ou 13 | [**Depano-C-Linux.deb**](https://github.com/masktell/Depano/releases/latest/download/Depano-C-Linux.deb) |
 | La personne aidée | Téléphone Android | [**Depano-C.apk**](https://github.com/masktell/Depano/releases/latest/download/Depano-C.apk) |
 
 L'aidant commence par [préparer son serveur et son mot de passe](#première-utilisation-par-un-aidant).
@@ -34,12 +35,22 @@ Si Play Protect propose d'analyser l'application, appuyez sur **Analyser l'appli
 
 Pour permettre à l'aidant de toucher l'écran, les boutons de Dépano C ouvrent chaque réglage au bon endroit, selon le téléphone. Elle coupe cet accès à la fin de chaque aide. Son bouton **Réactivation des protections** mène à ce qui a été coupé pendant l'installation.
 
+### Installer Dépano C sur un PC Linux
+
+1. Téléchargez `Depano-C-Linux.deb`, puis ouvrez-le d'un double-clic : la logithèque s'affiche. Cliquez sur **Installer**, confirmez, puis tapez le mot de passe de l'ordinateur.
+2. Ouvrez **Dépano C** depuis la liste des applications.
+
+Si la logithèque ne s'ouvre pas, tapez dans un terminal, depuis le dossier du fichier : `sudo apt install ./Depano-C-Linux.deb`.
+
+À la première aide, après **Oui, accepter**, le bureau pose lui-même une question : choisissez l'écran, activez **Autoriser l'interaction à distance**, puis cliquez sur **Partager**. Ubuntu 24.04 et Debian 13 ne la reposent pas aux aides suivantes ; Debian 12 la repose à chaque aide. Les demandes de mot de passe d'administrateur ne sont pas cachées à l'aidant.
+
 ### Mettre à jour
 
 À l'ouverture, chaque programme cherche s'il existe une version plus récente. Si c'est le cas, un bandeau orange s'affiche en haut, avec un bouton **Télécharger**. Les réglages et le mot de passe sont gardés.
 
 - **Dépano C sur Android** télécharge la nouvelle version. Si l'installation est refusée, et seulement dans ce cas, le bouton **L'installation a été refusée** mène aux protections à couper. À sa première ouverture, la nouvelle version propose de les remettre. Selon le téléphone, les paramètres restreints sont de nouveau bloqués : l'activation est alors à refaire à la prochaine aide.
-- **Dépano C sur PC** : lancez le nouveau fichier à la place de l'ancien.
+- **Dépano C sur un PC Windows** : lancez le nouveau fichier à la place de l'ancien.
+- **Dépano C sur un PC Linux** : fermez Dépano C, puis installez le nouveau fichier comme la première fois.
 
 ### Guides à imprimer
 
@@ -48,6 +59,7 @@ Pour la personne aidée : que faire dans chaque situation, avec les écrans.
 - [Téléphone Galaxy A52s (Android 14)](docs/guides/guide-galaxy-a52s.pdf)
 - [Téléphone Galaxy S23 (Android 17)](docs/guides/guide-galaxy-s23.pdf)
 - [Ordinateur Windows](docs/guides/guide-ordinateur.pdf)
+- [Ordinateur Linux](docs/guides/guide-ordinateur-linux.pdf)
 
 ## Où en est le projet
 
@@ -63,7 +75,7 @@ Pour la personne aidée : que faire dans chaque situation, avec les écrans.
 
 | Élément | Où il se trouve « physiquement » | À quoi il sert |
 |---|---|---|
-| 💻 **Dépano C** | Un fichier, `Depano-C.exe`, sur le **PC des parents**, ou une application sur leur **téléphone Android** | Affiche le code, demande l'accord, envoie l'image de l'écran |
+| 💻 **Dépano C** | Un fichier, `Depano-C.exe`, sur le **PC Windows des parents**, ou une application sur leur **PC Linux** ou leur **téléphone Android** | Affiche le code, demande l'accord, envoie l'image de l'écran |
 | 📱 **Dépano S** | Une application, sur le **téléphone de l'aidant** | Affiche l'écran de l'appareil aidé, envoie la souris, le toucher et le clavier |
 | ☁️ **Le serveur de signalisation** | Sur internet, dans les **centres de données de Cloudflare**, sur le compte gratuit de l'aidant | Met les deux appareils en relation grâce au code |
 
@@ -97,7 +109,7 @@ Il n'y a rien à ouvrir ni à régler sur la box des parents : le PC et le tél�
 |---|---|---|
 | Code à 6 chiffres | Sur l'appareil aidé et sur le serveur | 5 minutes au plus, et une seule utilisation |
 | Mot de passe d'aidant | Dans la tête de l'aidant. Il n'est écrit nulle part | |
-| Empreinte du mot de passe, qui permet de le vérifier sans le connaître | Sur l'appareil aidé : dans `%LOCALAPPDATA%\Depano\aidant.json` sur un PC, dans les données de Dépano C sur un téléphone | Jusqu'à ce que l'aidant le change |
+| Empreinte du mot de passe, qui permet de le vérifier sans le connaître | Sur l'appareil aidé : dans `%LOCALAPPDATA%\Depano\aidant.json` sous Windows, dans `~/.local/share/Depano/aidant.json` sous Linux, dans les données de Dépano C sur un téléphone | Jusqu'à ce que l'aidant le change |
 | Adresse du serveur | Dans les réglages de Dépano S et de Dépano C | Jusqu'à ce qu'elle soit modifiée |
 | Image de l'écran | Nulle part : elle est affichée, jamais enregistrée | |
 
@@ -190,7 +202,7 @@ Chaque aidant a son propre serveur, gratuit, et son propre mot de passe. Les deu
 1. Dans **Dépano S**, « Mon serveur » crée le serveur de signalisation sur le compte Cloudflare de l'aidant, ou enregistre l'adresse complète (`https://…`) d'un serveur existant, qui fait fonctionner le programme de `serveur/`.
 2. Dans **Dépano C**, à la première ouverture, l'aidant saisit cette adresse et choisit son mot de passe.
 
-Dépano C les garde sur cet appareil ; sur un PC, pour cet utilisateur Windows seulement. Dépano S demande le mot de passe à chaque séance.
+Dépano C les garde sur cet appareil ; sur un PC, pour cet utilisateur seulement. Dépano S demande le mot de passe à chaque séance.
 
 ## Nouvelles versions
 
@@ -202,11 +214,14 @@ Dépano C les garde sur cet appareil ; sur un PC, pour cet utilisateur Windows s
 |---|---|
 | `serveur/` | Le serveur de signalisation, à installer chez Cloudflare (TypeScript) |
 | `src/Depano.Seance/` | Code, vérification et chiffrement côté PC (C#) |
-| `src/Depano.Windows/` | Capture de l'écran, souris et clavier (C#) |
+| `src/Depano.Commun/` | Actions, coordonnées et réglage du débit, communs à Windows et Linux (C#) |
+| `src/Depano.Windows/` | Capture de l'écran, souris et clavier sous Windows (C#) |
+| `src/Depano.Linux/` | Capture de l'écran, souris et clavier sous Linux, avec Wayland ou X11 (C#) |
 | `src/Depano.Distance/` | Séance à distance côté PC : image envoyée, actions reçues (C#) |
 | `src/Depano.Conduite/` | Déroulement d'une séance, passage en administrateur, réglages de l'aidant (C#) |
-| `src/Depano.Interface/` | Dépano C : fenêtre du parent et bandeau (C#) |
-| `outils/` | Préparation de `Depano-C.exe` |
+| `src/Depano.Interface/` | Dépano C pour Windows : fenêtre du parent et bandeau (C#) |
+| `src/Depano.InterfaceLinux/` | Dépano C pour Linux : les mêmes écrans, avec Avalonia (C#) |
+| `outils/` | Préparation de `Depano-C.exe` et de `Depano-C-Linux.deb` |
 | `telephone/application/` | Dépano S, application Android de l'aidant (Kotlin) |
 | `telephone/proche/` | Dépano C, application Android de la personne aidée (Kotlin) |
 | `telephone/commun/` | Couleurs, logo et champ de mot de passe des deux applications (Kotlin) |

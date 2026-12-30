@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Threading.Channels;
 using Depano.Seance;
-using Depano.Windows.Reseau;
+using Depano.Systeme;
 
 namespace Depano.Distance;
 
@@ -39,11 +39,14 @@ internal sealed class TunnelSecours : IAsyncDisposable
     {
         _secours = secours;
         _prise.ReceiveBufferSize = _prise.SendBufferSize = 1024 * 1024;
-        _prise.Bind(new IPEndPoint(RouteDirecte.AdresseLocale(), 0));
+        _prise.Bind(new IPEndPoint(Plateforme.AdresseLocale(), 0));
         _ici = (IPEndPoint)_prise.LocalEndPoint!;
         // Sans cela, Windows signale la fermeture de la prise d'en face comme une erreur de réception.
-        const int signalerFermeture = unchecked((int)0x9800000C);
-        _prise.IOControl(signalerFermeture, [0, 0, 0, 0], null);
+        if (OperatingSystem.IsWindows())
+        {
+            const int signalerFermeture = unchecked((int)0x9800000C);
+            _prise.IOControl(signalerFermeture, [0, 0, 0, 0], null);
+        }
         _travail = Task.WhenAll(Task.Factory.StartNew(Regrouper, TaskCreationOptions.LongRunning), Relier());
     }
 

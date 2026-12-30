@@ -1,3 +1,4 @@
+using Depano.Commun;
 using Depano.Windows.Bureau;
 using Depano.Windows.Entrees;
 

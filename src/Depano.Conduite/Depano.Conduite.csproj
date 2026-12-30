@@ -1,9 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
+    <RuntimeIdentifier />
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Depano.Conduite.Tests" />
     <InternalsVisibleTo Include="Depano" />
     <InternalsVisibleTo Include="SeancePc" />
+  </ItemGroup>
+
+  <!-- Passage en administrateur : sous Linux, chaque programme demande lui-même le mot de passe. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Compile Remove="Agent.cs;Passage.cs;Conducteur.cs;Tubes.cs;LignesBornees.cs;Assistance.Windows.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+    <Compile Remove="Assistance.Linux.cs" />
   </ItemGroup>
 
   <ItemGroup>

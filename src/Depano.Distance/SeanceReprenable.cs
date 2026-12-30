@@ -1,7 +1,6 @@
+using Depano.Commun;
 using System.Threading.Channels;
 using Depano.Seance;
-using Depano.Windows.Capture;
-using Depano.Windows.Entrees;
 
 namespace Depano.Distance;
 

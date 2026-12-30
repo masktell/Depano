@@ -1,10 +1,7 @@
+using Depano.Commun;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
-using Depano.Windows.Bureau;
-using Depano.Windows.Capture;
-using Depano.Windows.Entrees;
-using Depano.Windows.Video;
+using Depano.Systeme;
 
 namespace Depano.Distance;
 
@@ -53,11 +50,10 @@ internal sealed class FluxVideo(Func<ICaptureEcran> capture, Action<uint, byte[]
 
     public void Executer(CancellationToken arret)
     {
-        // L'écran s'éteindrait ou le PC se mettrait en veille pendant une longue attente.
-        SetThreadExecutionState(EtatContinu | SystemeRequis | AffichageRequis);
-        using var bureau = new BureauActif();
+        using var eveil = Plateforme.GarderEveille();
+        using var bureau = Plateforme.SuivreBureau();
         using var source = capture();
-        EncodeurH264? encodeur = null;
+        IEncodeur? encodeur = null;
         ImageEcran? derniere = null;
         EcranAffiche? annonce = null;
         var repetitions = 0;
@@ -72,15 +68,14 @@ internal sealed class FluxVideo(Func<ICaptureEcran> capture, Action<uint, byte[]
                 var periode = TimeSpan.FromSeconds(1.0 / cadence);
                 if (envoi + periode - horloge.Elapsed is { Ticks: > 0 } reste && arret.WaitHandle.WaitOne(reste)) break;
 
-                if (bureau.Suivre()) (source as CaptureEcran)?.BureauChange();
                 if (Interlocked.Exchange(ref _choix, 0) is var choix and not 0) source.Choisir(choix);
                 ImageEcran? image;
                 try
                 {
-                    if (source is CaptureEcran && !bureau.Accessible) throw new Win32Exception();
+                    bureau.Suivre(source);
                     image = source.Capturer((int)periode.TotalMilliseconds);
                 }
-                catch (Win32Exception)
+                catch (Exception e) when (e is Win32Exception or EcranInaccessibleException)
                 {
                     // Bureau inaccessible, par exemple pendant une demande administrateur.
                     if (++echecs == EchecsAvantAttente) attente(true);
@@ -111,32 +106,27 @@ internal sealed class FluxVideo(Func<ICaptureEcran> capture, Action<uint, byte[]
                 if (encodeur is null || (encodeur.Largeur, encodeur.Hauteur) != (aEncoder.Largeur & ~1, aEncoder.Hauteur & ~1))
                 {
                     encodeur?.Dispose();
-                    encodeur = new EncodeurH264(aEncoder.Largeur, aEncoder.Hauteur, debit);
+                    encodeur = Plateforme.Encodeur(aEncoder.Largeur, aEncoder.Hauteur, debit);
                 }
                 // L'encodeur répartit son débit sur sa propre cadence.
-                encodeur.Debit = debit * EncodeurH264.Cadence / cadence;
+                encodeur.Debit = debit * Encodage.Cadence / cadence;
 
                 var cle = Interlocked.Exchange(ref _imageCle, 0) == 1;
-                var h264 = encodeur.Encoder(aEncoder, cle);
+                var encodee = encodeur.Encoder(aEncoder, cle);
                 Encodeur = encodeur.Nom;
                 envoi = horloge.Elapsed;
-                if (h264.Length == 0)
+                if (encodee.Length == 0)
                 {
                     if (cle) DemanderImageCle();
                     continue;
                 }
-                Interlocked.Add(ref _octets, h264.Length);
-                envoyer((uint)(envoi.TotalMilliseconds * 90), h264);
+                Interlocked.Add(ref _octets, encodee.Length);
+                envoyer((uint)(envoi.TotalMilliseconds * 90), encodee);
             }
         }
         finally
         {
             encodeur?.Dispose();
-            SetThreadExecutionState(EtatContinu);
         }
     }
-
-    private const uint EtatContinu = 0x80000000, SystemeRequis = 1, AffichageRequis = 2;
-
-    [DllImport("kernel32.dll")] private static extern uint SetThreadExecutionState(uint etat);
 }

@@ -1,4 +1,4 @@
-namespace Depano.Windows.Entrees;
+namespace Depano.Commun;
 
 /// <summary>Rectangle en pixels physiques, dans le repère du bureau virtuel.</summary>
 public readonly record struct Zone(int X, int Y, int Largeur, int Hauteur);

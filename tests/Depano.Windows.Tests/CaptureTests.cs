@@ -1,3 +1,4 @@
+using Depano.Commun;
 using System.Runtime.InteropServices;
 using Depano.Windows.Bureau;
 using Depano.Windows.Capture;

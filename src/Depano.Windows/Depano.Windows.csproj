@@ -18,4 +18,8 @@
     <PackageReference Include="Vortice.MediaFoundation" Version="3.9.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Depano.Commun\Depano.Commun.csproj" />
+  </ItemGroup>
+
 </Project>

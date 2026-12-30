@@ -43,7 +43,7 @@ public sealed class Coffre(string fichier)
         var cree = nouveau is null && actuel is not null ? actuel : MotDePasseAidant.Creer(nouveau ?? "");
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(fichier)!);
+            CreerDossier(Path.GetDirectoryName(fichier)!);
             var provisoire = fichier + ".nouveau";
             File.WriteAllText(provisoire, new JsonObject
             {
@@ -56,5 +56,12 @@ public sealed class Coffre(string fichier)
         {
             return ResultatMotDePasse.EcritureImpossible;
         }
+    }
+
+    /// <summary>Sous Linux, un dossier est lisible par les autres comptes si rien n'est précisé.</summary>
+    private static void CreerDossier(string dossier)
+    {
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(dossier);
+        else Directory.CreateDirectory(dossier, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
     }
 }

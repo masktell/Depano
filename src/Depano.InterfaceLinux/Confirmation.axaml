@@ -1,0 +1,10 @@
+<Window x:Class="Depano.Interface.Confirmation" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dépano C" Icon="/Depano.ico" Width="560" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner" Background="#0E1728">
+    <StackPanel Margin="32,28">
+        <TextBlock Classes="phrase" FontSize="22" Text="Votre aidant est en train de vous aider. Voulez-vous arrêter l'aide et fermer Dépano C ?"/>
+        <Grid Margin="0,24,0,0">
+            <Button Classes="rouge" HorizontalAlignment="Left" Click="Oui">Oui, arrêter</Button>
+            <Button x:Name="BoutonNon" Classes="neutre" HorizontalAlignment="Right" Click="Non">Non</Button>
+        </Grid>
+    </StackPanel>
+</Window>

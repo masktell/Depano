@@ -1,3 +1,4 @@
+using Depano.Commun;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Depano.Windows.Capture;
@@ -10,10 +11,10 @@ namespace Depano.Windows.Video;
 /// Encode l'écran en H.264 par Media Foundation : une image entre, une image sort. L'encodeur
 /// matériel est utilisé s'il fonctionne, sinon celui de Windows. À utiliser depuis un seul fil.
 /// </summary>
-public sealed class EncodeurH264 : IDisposable
+public sealed class EncodeurH264 : IEncodeur
 {
     /// <summary>Images par seconde sur lesquelles l'encodeur répartit le débit.</summary>
-    public const int Cadence = 20;
+    public const int Cadence = Encodage.Cadence;
 
     private readonly Queue<IMFActivate> _candidats;
     private Transformation _encodeur;

@@ -74,7 +74,7 @@ class MenuPlusTest {
         var attente by mutableStateOf(false)
         ecran.setContent { InformationPc(droits, attente) }
         val demande = "Demandez à votre proche de cliquer sur Oui."
-        val question = "Windows attend une réponse sur le PC"
+        val question = "L'ordinateur attend une réponse de votre proche"
         droits = Droits.DEMANDE
         ecran.onNodeWithText(demande).assertIsDisplayed()
         attente = true

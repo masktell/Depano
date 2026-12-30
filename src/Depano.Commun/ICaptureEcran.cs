@@ -1,6 +1,4 @@
-using Depano.Windows.Entrees;
-
-namespace Depano.Windows.Capture;
+namespace Depano.Commun;
 
 /// <summary>Image de l'écran, 4 octets par pixel (bleu, vert, rouge, inutilisé), sans marge.</summary>
 public sealed record ImageEcran(byte[] Bgra, int Largeur, int Hauteur);

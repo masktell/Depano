@@ -3,6 +3,7 @@ package depano.application
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +25,8 @@ import depano.gestes.Doigt
 internal fun ImageMobile(seance: SeanceTelephone, ecran: EcranPc, coupure: Boolean) {
     val doigt = remember { Doigt(seance::agir) }
     val tactile by seance.tactile.collectAsState()
+    val relais by seance.relais.collectAsState()
+    val silence by seance.silence.collectAsState()
     var imageRecue by remember { mutableStateOf(false) }
     var taille by remember { mutableStateOf(IntSize.Zero) }
     LaunchedEffect(coupure) { if (coupure) doigt.abandonner() }
@@ -64,10 +67,12 @@ internal fun ImageMobile(seance: SeanceTelephone, ecran: EcranPc, coupure: Boole
                 it.post { it.placer(floatArrayOf(c.gauche, c.haut, c.droite, c.haut, c.droite, c.bas, c.gauche, c.bas)) }
             }
         }
-        Box(Modifier.align(Alignment.TopCenter)) {
+        Column(Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (!coupure && imageRecue && !silence) AlerteRelais(relais)
             when {
-                coupure -> Bulle("Reconnexion…")
+                coupure -> Bulle(texteConnexion("Reconnexion…", relais))
                 !imageRecue -> Bulle("L'image arrive…")
+                silence -> Bulle(TEXTE_SILENCE)
                 !tactile -> Bulle("Vous voyez l'écran sans pouvoir le toucher : votre proche doit activer Dépano C dans l'accessibilité.")
             }
         }

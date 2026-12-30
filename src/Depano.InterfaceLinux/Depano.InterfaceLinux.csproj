@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Depano-C</AssemblyName>
+    <RootNamespace>Depano.Interface</RootNamespace>
+    <AssemblyTitle>Dépano C</AssemblyTitle>
+    <Product>Dépano C</Product>
+    <!-- La bibliothèque ICU change de nom à chaque version de Linux. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Depano.Interface\Modele.cs;..\Depano.Interface\ModeleMotDePasse.cs" LinkBase="Commun" />
+    <AvaloniaResource Include="..\Depano.Interface\Depano.ico" Link="Depano.ico" />
+    <EmbeddedResource Include="..\..\licences\*" LogicalName="licences/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Depano.Conduite\Depano.Conduite.csproj" />
+  </ItemGroup>
+
+</Project>

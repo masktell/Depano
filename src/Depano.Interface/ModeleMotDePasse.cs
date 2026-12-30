@@ -40,7 +40,7 @@ public sealed class ModeleMotDePasse(bool changement, string serveur, Func<Uri, 
             erreur = await Task.Run(() => enregistrer(adresse!, garder ? null : nouveau)) switch
             {
                 ResultatMotDePasse.Enregistre => null,
-                _ => "Windows a refusé l'enregistrement. Réessayez.",
+                _ => "L'enregistrement a échoué. Réessayez.",
             };
         }
         Afficher(erreur, libre: true);

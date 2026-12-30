@@ -1,3 +1,4 @@
+using Depano.Commun;
 using System.Diagnostics;
 using Depano.Windows.Capture;
 using Depano.Windows.Video;

@@ -1,4 +1,4 @@
-namespace Depano.Windows.Entrees;
+namespace Depano.Commun;
 
 public interface ISortie
 {

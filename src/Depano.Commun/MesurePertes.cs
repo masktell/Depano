@@ -1,4 +1,4 @@
-namespace Depano.Windows.Video;
+namespace Depano.Commun;
 
 /// <summary>
 /// Taux de pertes sur assez de paquets pour être parlant : écran immobile, un seul paquet perdu

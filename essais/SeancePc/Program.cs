@@ -1,3 +1,4 @@
+using Depano.Commun;
 using System.Text;
 using Depano.Conduite;
 using Depano.Distance;

@@ -1,3 +1,4 @@
+using Depano.Commun;
 using Depano.Windows.Capture;
 
 namespace Depano.Windows.Video;

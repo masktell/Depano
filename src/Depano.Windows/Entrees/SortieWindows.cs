@@ -1,3 +1,4 @@
+using Depano.Commun;
 using Depano.Windows.Bureau;
 using global::Windows.Win32;
 using global::Windows.Win32.UI.Input.KeyboardAndMouse;

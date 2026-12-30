@@ -1,0 +1,43 @@
+<UserControl x:Class="Depano.Interface.EcranMotDePasse" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Depano.Interface" x:DataType="local:ModeleMotDePasse">
+    <StackPanel Margin="40,20,40,12" IsEnabled="{Binding Libre}">
+        <TextBlock Classes="phrase" FontWeight="SemiBold" Text="{Binding Titre}"/>
+        <Border Classes="cadreAlerte" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock Classes="titreAlerte" Text="ATTENTION AUX ARNAQUES"/>
+                <TextBlock Classes="texteCadre"><Run Text="Ce mot de passe donne "/><Run Classes="fort" Text="le contrôle total"/><Run Text=" de cet ordinateur."/></TextBlock>
+                <TextBlock Classes="texteCadre" FontWeight="Bold" Text="Il ne se définit que dans deux situations :"/>
+                <Grid Margin="0,10,0,0" ColumnDefinitions="*,12,*">
+                    <Border Classes="situation">
+                        <StackPanel>
+                            <TextBlock Classes="texteCadre" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Surligneur}" Text="L'aidant est à côté de vous"/>
+                            <TextBlock Classes="texteCadre" Text="Il remplit cette page lui‑même."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="situation" Grid.Column="2">
+                        <StackPanel>
+                            <TextBlock Classes="texteCadre" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Surligneur}" Text="L'aidant est au téléphone"/>
+                            <TextBlock Classes="texteCadre"><Run Text="Posez-lui d'abord "/><Run Classes="fort" Text="plusieurs questions dont lui seul connaît les réponses"/><Run Text="."/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+        <TextBlock Classes="nom" Text="Adresse du serveur de signalisation (https://…)"/>
+        <TextBox x:Name="Serveur" AutomationProperties.Name="Adresse du serveur de signalisation"/>
+        <TextBlock Classes="nom" Text="{Binding NomNouveau}"/>
+        <Grid ColumnDefinitions="*,16,*">
+            <local:ChampSecret x:Name="Nouveau" Nom="Mot de passe"/>
+            <local:ChampSecret x:Name="Confirmation" Grid.Column="2" Nom="Le même mot de passe, une seconde fois"/>
+        </Grid>
+        <CheckBox x:Name="Verifie" Margin="0,14,0,0" VerticalContentAlignment="Center">
+            <TextBlock FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Encre}"
+                       Text="J'ai vérifié que l'aidant est bien à côté de moi, ou que c'est bien lui au téléphone."/>
+        </CheckBox>
+        <TextBlock Classes="phrase" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TexteAlerte}" Text="{Binding Erreur}" MinHeight="28" Margin="0,4"/>
+        <Grid>
+            <Button Classes="neutre" HorizontalAlignment="Left" Click="Annuler" IsVisible="{Binding Changement}">Annuler</Button>
+            <Button HorizontalAlignment="Right" Click="Enregistrer">Enregistrer</Button>
+        </Grid>
+    </StackPanel>
+</UserControl>

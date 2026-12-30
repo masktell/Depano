@@ -37,6 +37,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONException
 import org.json.JSONObject
+import org.webrtc.CandidatePairChangeEvent
 import org.webrtc.DataChannel
 import org.webrtc.DefaultVideoDecoderFactory
 import org.webrtc.EglBase
@@ -86,6 +87,26 @@ enum class Droits { NORMAL, DEMANDE, REFUSE, ECHEC, ADMIN }
 internal fun lireDroits(message: JSONObject): Droits? =
     message.getString("e").let { recu -> Droits.entries.firstOrNull { it.name.lowercase() == recu } }
 
+/** Mode relais : sans liaison directe, à cause d'un VPN par exemple, la séance passe par le serveur. */
+enum class ModeRelais { INACTIF, PASSAGE, ACTIF }
+
+/** Seul le passage par le serveur donne à WebRTC une adresse de ce téléphone comme destinataire. */
+internal fun estRelais(destinataire: String): Boolean = " 127.0.0.1 " in destinataire
+
+/** Repère une liaison muette au compteur de ce qui en arrive, relevé régulièrement. */
+internal class Ecoute(private val maximum: Long) {
+    private var recus = -1L
+    private var depuis = 0L
+
+    fun muette(compteur: Long, maintenant: Long): Boolean {
+        if (compteur != recus) {
+            recus = compteur
+            depuis = maintenant
+        }
+        return maintenant - depuis >= maximum
+    }
+}
+
 /** [numero] commence à 1, sur [total] écrans. */
 data class EcranPc(val largeur: Int, val hauteur: Int, val numero: Int = 1, val total: Int = 1)
 
@@ -100,6 +121,8 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
     private val _droits = MutableStateFlow(Droits.NORMAL)
     private val _attente = MutableStateFlow(false)
     private val _telephone = MutableStateFlow<Boolean?>(null)
+    private val _relais = MutableStateFlow(ModeRelais.INACTIF)
+    private val _silence = MutableStateFlow(false)
     private val _tactile = MutableStateFlow(true)
     private val _sansBoutons = MutableStateFlow(false)
     private val reprise = Reprise(SystemClock::elapsedRealtime)
@@ -115,6 +138,7 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
     private var secours: Secours? = null
     private var tunnel: TunnelSecours? = null
     private var passage: Job? = null
+    private var ecoute: Job? = null
     private var delai: Job? = null
     private var relance: Job? = null
     private var retablieLe = Long.MIN_VALUE / 2
@@ -130,6 +154,9 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
     /** Vrai si le téléphone aidé se commande par gestes : ses boutons Récents, Accueil et Retour ne sont pas à l'écran. */
     val sansBoutons: StateFlow<Boolean> = _sansBoutons
     val droits: StateFlow<Droits> = _droits
+    val relais: StateFlow<ModeRelais> = _relais
+    /** Vrai quand plus rien n'arrive de l'appareil aidé, avant même que la coupure soit certaine. */
+    val silence: StateFlow<Boolean> = _silence
     /** Windows cache l'écran tant que le parent ne lui a pas répondu. */
     val attente: StateFlow<Boolean> = _attente
 
@@ -241,6 +268,7 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
     private suspend fun secourir(secours: Secours, numero: Int) {
         delay(if (numero > 1) ATTENTE_DIRECTE_REPRISE_MS else ATTENTE_DIRECTE_MS)
         if (!reprise.estActuelle(numero) || _etat.value == EtatSeance.EnCours) return
+        _relais.value = ModeRelais.PASSAGE
         val tunnel = TunnelSecours(secours).also { tunnel = it }
         tunnel.pret.await()
         if (_etat.value != EtatSeance.EnCours) pair?.addIceCandidate(IceCandidate("", 0, tunnel.candidat))
@@ -252,11 +280,28 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
         video = null
         actions?.unregisterObserver()
         actions = null
+        ecoute?.cancel()
         pair?.dispose()
         pair = null
         passage?.cancel()
         tunnel?.close()
         tunnel = null
+        _relais.value = ModeRelais.INACTIF
+        _silence.value = false
+    }
+
+    /** WebRTC ne signale une coupure qu'après plusieurs secondes d'image figée. */
+    private suspend fun ecouter(pair: PeerConnection) {
+        val ecoute = Ecoute(SILENCE_MS)
+        while (true) {
+            val rapport = suspendCancellableCoroutine { suite -> pair.getStats { suite.resume(it) } }
+            // Les réponses de l'autre appareil comptent aussi : un écran immobile n'envoie aucune image.
+            val recus = rapport.statsMap.values.filter { it.type == "candidate-pair" }.sumOf { voie ->
+                RECUS.sumOf { (voie.members[it] as? Number)?.toLong() ?: 0L }
+            }
+            _silence.value = ecoute.muette(recus, SystemClock.elapsedRealtime())
+            delay(ECOUTE_MS)
+        }
     }
 
     private fun couper() {
@@ -315,7 +360,11 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
                 delai?.cancel()
                 relance?.cancel()
                 reprise.connectee()
+                // La liaison directe a finalement abouti avant le passage par le serveur.
+                if (_relais.value == ModeRelais.PASSAGE) _relais.value = ModeRelais.INACTIF
                 _etat.value = EtatSeance.EnCours
+                ecoute?.cancel()
+                ecoute = pair?.let { portee.launch { ecouter(it) } }
             }
             PeerConnection.PeerConnectionState.DISCONNECTED -> if (reprise.dejaEtablie) {
                 couper()
@@ -364,6 +413,11 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
             siActuelle { suivre(etat) }
         }
 
+        override fun onSelectedCandidatePairChanged(choix: CandidatePairChangeEvent) {
+            val relais = estRelais(choix.remote.sdp)
+            siActuelle { _relais.value = if (relais) ModeRelais.ACTIF else ModeRelais.INACTIF }
+        }
+
         override fun onAddTrack(recepteur: RtpReceiver, flux: Array<out MediaStream>) {
             val piste = recepteur.track() as? VideoTrack ?: return
             siActuelle {
@@ -404,6 +458,10 @@ class SeanceTelephone(contexte: Context, private val liaison: LiaisonReprenable)
         const val ENVOI_FIN_MS = 2_000L
         // La liaison directe est toujours essayée d'abord : elle est plus rapide et ne coûte rien au serveur.
         const val ATTENTE_DIRECTE_MS = 4_000L
+        // Même sur un écran immobile, un appareil relié répond au moins toutes les 2,5 secondes.
+        const val SILENCE_MS = 3_500L
+        const val ECOUTE_MS = 500L
+        val RECUS = listOf("bytesReceived", "requestsReceived", "responsesReceived")
         // L'image est figée : la liaison directe, qui répond en une seconde, a moins de temps.
         const val ATTENTE_DIRECTE_REPRISE_MS = 2_000L
         // Une courte coupure se répare souvent seule.

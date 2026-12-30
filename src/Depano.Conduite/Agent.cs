@@ -1,3 +1,4 @@
+using Depano.Commun;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Security.Principal;

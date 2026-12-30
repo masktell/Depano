@@ -1,0 +1,146 @@
+<Application x:Class="Depano.Interface.App" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Name="Dépano C" RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <SolidColorBrush x:Key="Encre" Color="#DCE8F7"/>
+        <SolidColorBrush x:Key="Nuit" Color="#0E1728"/>
+        <SolidColorBrush x:Key="Panneau" Color="#16233A"/>
+        <SolidColorBrush x:Key="Trait" Color="#1C7F93"/>
+        <SolidColorBrush x:Key="Principal" Color="#43D9E8"/>
+        <SolidColorBrush x:Key="Alerte" Color="#B3261E"/>
+        <SolidColorBrush x:Key="TexteAlerte" Color="#FF9C92"/>
+        <SolidColorBrush x:Key="Surligneur" Color="#FFD84A"/>
+        <SolidColorBrush x:Key="Orange" Color="#FF9A3D"/>
+        <SolidColorBrush x:Key="SurOrange" Color="#241200"/>
+        <SolidColorBrush x:Key="EtapeAVenir" Color="#2B3A55"/>
+        <!-- Fond quadrillé, comme le logo. -->
+        <DrawingBrush x:Key="Fond" TileMode="Tile" SourceRect="0,0,40,40" DestinationRect="0,0,40,40" Stretch="None">
+            <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#0E1728" Geometry="M0,0H40V40H0Z"/>
+                <GeometryDrawing Brush="#1243D9E8" Geometry="M0,0H40V1H0Z M0,1H1V40H0Z"/>
+            </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Application.Resources>
+    <Application.Styles>
+        <SimpleTheme/>
+        <Style Selector="TextBlock.phrase">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+        </Style>
+        <Style Selector="TextBlock.titreAlerte">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource Surligneur}"/>
+        </Style>
+        <Style Selector="TextBlock.texteCadre">
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="LineHeight" Value="27"/>
+            <Setter Property="Margin" Value="0,7,0,0"/>
+        </Style>
+        <Style Selector="TextBlock.questionCadre">
+            <Setter Property="FontSize" Value="23"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{StaticResource Surligneur}"/>
+        </Style>
+        <!-- Passage important : gras et surligné. -->
+        <Style Selector="Run.fort">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background" Value="{StaticResource Surligneur}"/>
+            <Setter Property="Foreground" Value="{StaticResource Nuit}"/>
+        </Style>
+        <Style Selector="TextBlock.nom">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+            <Setter Property="Margin" Value="0,10,0,4"/>
+        </Style>
+        <Style Selector="Border.cadreAlerte">
+            <Setter Property="Background" Value="{StaticResource Alerte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Surligneur}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="18,14"/>
+        </Style>
+        <Style Selector="Border.situation">
+            <Setter Property="Background" Value="#5C0E0A"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="14,8,14,12"/>
+        </Style>
+        <Style Selector="Border.etape">
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+
+        <Style Selector="Button">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="MinHeight" Value="64"/>
+            <Setter Property="MinWidth" Value="200"/>
+            <Setter Property="Padding" Value="24,8"/>
+            <Setter Property="Background" Value="{StaticResource Principal}"/>
+            <Setter Property="Foreground" Value="{StaticResource Nuit}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Principal}"/>
+            <Setter Property="FocusAdorner" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Contour" Padding="3" CornerRadius="11" BorderThickness="3" BorderBrush="Transparent">
+                        <Border x:Name="Fond" CornerRadius="7" BorderThickness="2" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button:focus-visible /template/ Border#Contour"><Setter Property="BorderBrush" Value="{StaticResource Encre}"/></Style>
+        <Style Selector="Button:pointerover /template/ Border#Fond"><Setter Property="Opacity" Value="0.88"/></Style>
+        <Style Selector="Button:pressed /template/ Border#Fond"><Setter Property="Opacity" Value="0.7"/></Style>
+        <Style Selector="Button:disabled /template/ Border#Fond"><Setter Property="Opacity" Value="0.55"/></Style>
+        <Style Selector="Button.neutre, Button.discret">
+            <Setter Property="Background" Value="{StaticResource Panneau}"/>
+            <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+        </Style>
+        <Style Selector="Button.discret">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="MinHeight" Value="40"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.rouge">
+            <Setter Property="Background" Value="{StaticResource Alerte}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Alerte}"/>
+        </Style>
+        <Style Selector="CheckBox /template/ Border#border">
+            <Setter Property="Width" Value="26"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Background" Value="{StaticResource Panneau}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Principal}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="CheckBox /template/ Path#checkMark">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="14"/>
+            <Setter Property="Fill" Value="{StaticResource Principal}"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Background" Value="{StaticResource Panneau}"/>
+            <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Encre}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+    </Application.Styles>
+</Application>

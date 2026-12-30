@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Depano.Windows.Entrees;
+namespace Depano.Commun;
 
 public enum BoutonSouris { Gauche, Droit }
 

@@ -1,4 +1,4 @@
-using Depano.Windows.Entrees;
+using Depano.Commun;
 
 namespace Depano.Distance;
 

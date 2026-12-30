@@ -1,3 +1,4 @@
+using Depano.Commun;
 using Depano.Windows.Entrees;
 
 namespace Depano.Windows.Capture;

@@ -80,6 +80,7 @@ import kotlinx.coroutines.delay
 
 private const val ATTENTE_ECRAN_MS = 3_000L
 private const val DUREE_REFUS_MS = 6_000L
+private const val DUREE_RELAIS_MS = 8_000L
 private const val WINDOWS = 0x5B
 private val MODIFICATRICES = listOf("Ctrl" to Gestes.CTRL, "Alt" to Gestes.ALT, "Maj" to Gestes.MAJ, "Windows" to WINDOWS)
 private val TOUCHES = listOf(
@@ -91,6 +92,7 @@ fun EcranSeance(seance: SeanceTelephone, enMain: Boolean = false, changerMain: (
     val etat by seance.etat.collectAsState()
     val ecran by seance.ecran.collectAsState()
     val telephone by seance.telephone.collectAsState()
+    val relais by seance.relais.collectAsState()
     val fenetre = LocalView.current
     BackHandler { seance.arreter() }
     DisposableEffect(fenetre) {
@@ -108,7 +110,7 @@ fun EcranSeance(seance: SeanceTelephone, enMain: Boolean = false, changerMain: (
             val attente = @Composable {
                 CircularProgressIndicator()
                 Text(
-                    if (etat != EtatSeance.Accord) "Connexion…"
+                    if (etat != EtatSeance.Accord) texteConnexion("Connexion…", relais)
                     else if (telephone == true) "En attente de l'accord sur le téléphone…" else "En attente de l'accord sur le PC…",
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium,
@@ -132,6 +134,8 @@ fun EcranSeance(seance: SeanceTelephone, enMain: Boolean = false, changerMain: (
 private fun PriseEnMain(seance: SeanceTelephone, ecran: EcranPc, coupure: Boolean) {
     val droits by seance.droits.collectAsState()
     val attente by seance.attente.collectAsState()
+    val relais by seance.relais.collectAsState()
+    val silence by seance.silence.collectAsState()
     val densite = LocalDensity.current
     val seuil = LocalViewConfiguration.current.touchSlop
     val vue = remember { Vue(100f, 100f, ecran.largeur, ecran.hauteur, with(densite) { BORDURE.toPx() }) }
@@ -178,11 +182,15 @@ private fun PriseEnMain(seance: SeanceTelephone, ecran: EcranPc, coupure: Boolea
         ) {
             FondSalle(salle, vue, { mouvement })
             Ecran(seance, salle, { mouvement }) { imageRecue = true }
-            Box(Modifier.align(Alignment.TopCenter)) {
+            Column(Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
-                    coupure -> Bulle("Reconnexion…")
+                    coupure -> Bulle(texteConnexion("Reconnexion…", relais))
                     !imageRecue -> Bulle("L'image arrive…")
-                    else -> InformationPc(droits, attente)
+                    silence -> Bulle(TEXTE_SILENCE)
+                    else -> {
+                        InformationPc(droits, attente)
+                        AlerteRelais(relais)
+                    }
                 }
             }
         }
@@ -216,6 +224,23 @@ internal fun Bulle(texte: String) = Text(
     color = Color.White,
 )
 
+internal const val TEXTE_SILENCE = "Connexion interrompue, un instant…"
+
+internal fun texteConnexion(habituel: String, relais: ModeRelais) =
+    if (relais == ModeRelais.INACTIF) habituel else "Connexion directe bloquée, sans doute par un VPN.\nMode relais en cours d'activation…"
+
+/** Prévient quelques secondes que la séance passe désormais par le serveur. */
+@Composable
+internal fun AlerteRelais(relais: ModeRelais) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(relais) {
+        visible = relais == ModeRelais.ACTIF
+        delay(DUREE_RELAIS_MS)
+        visible = false
+    }
+    if (visible) Bulle("Mode relais actif : l'aide passe par votre serveur.")
+}
+
 /** Ce que le parent doit faire, ou ce qu'il vient de répondre. */
 @Composable
 internal fun InformationPc(droits: Droits, attente: Boolean) {
@@ -231,7 +256,7 @@ internal fun InformationPc(droits: Droits, attente: Boolean) {
     }
     val texte = when {
         droits == Droits.DEMANDE -> "Demandez à votre proche de cliquer sur Oui."
-        attente -> "Windows attend une réponse sur le PC"
+        attente -> "L'ordinateur attend une réponse de votre proche"
         else -> refus
     }
     if (texte != null) Bulle(texte)

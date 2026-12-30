@@ -1,3 +1,4 @@
+using Depano.Commun;
 using System.Collections.Concurrent;
 using Depano.Distance;
 using Depano.Seance;

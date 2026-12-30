@@ -1,0 +1,13 @@
+<Window x:Class="Depano.Interface.Bandeau" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Depano.Interface" x:DataType="local:Modele" Title="Dépano C, aide en cours" Icon="/Depano.ico"
+        WindowDecorations="None" CanResize="False" TransparencyLevelHint="Transparent" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="{Binding !AttenteBureau}" SizeToContent="WidthAndHeight">
+    <Border Background="{StaticResource Nuit}" BorderBrush="{StaticResource Alerte}" BorderThickness="3" CornerRadius="0,0,12,12"
+            Padding="20,6,10,6" Cursor="SizeAll" PointerPressed="Deplacer">
+        <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="Temoin" Width="18" Height="18" Fill="#FF3B30" VerticalAlignment="Center"/>
+            <TextBlock Classes="phrase" Text="{Binding Bandeau}" FontSize="24" MinWidth="180" Margin="12,0,32,0" TextAlignment="Left" VerticalAlignment="Center"/>
+            <Button Classes="rouge" MinHeight="56" Cursor="Arrow" Focusable="False" Click="Arreter">ARRÊTER</Button>
+        </StackPanel>
+    </Border>
+</Window>
